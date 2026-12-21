@@ -1,0 +1,5443 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#FFFFFF" id="metaThemeColor" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <title>Prompt Hub</title>
+  <style>
+    /* ================================
+       Design Tokens
+    ================================ */
+    :root {
+      --bg: #F4F5F7;
+      --surface: #FFFFFF;
+      --surface-subtle: #F8F9FB;
+      --surface-hover: #F1F3F6;
+      --border: #E2E5EB;
+      --border-strong: #C9CFD9;
+      --text: #111318;
+      --text-secondary: #4B5563;
+      --text-muted: #6B7280;
+      --accent: #2563EB;
+      --accent-hover: #1D4ED8;
+      --accent-soft: rgba(37, 99, 235, 0.1);
+      --success: #15803D;
+      --warning: #B45309;
+      --warning-dot: #D97706;
+      --danger: #DC2626;
+      --danger-hover: #B91C1C;
+      --danger-soft: rgba(220, 38, 38, 0.08);
+      --overlay-bg: rgba(17, 19, 24, 0.45);
+      --popover-shadow: 0 10px 28px rgba(17, 19, 24, 0.14), 0 2px 6px rgba(17, 19, 24, 0.06);
+      --modal-shadow: 0 20px 50px rgba(17, 19, 24, 0.22);
+      --radius: 10px;
+      --radius-sm: 6px;
+      --page-px: 20px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0D0F13;
+      --surface: #14171D;
+      --surface-subtle: #1A1E26;
+      --surface-hover: #212630;
+      --border: #262C37;
+      --border-strong: #373F4E;
+      --text: #F4F5F7;
+      --text-secondary: #B4BCC9;
+      --text-muted: #848E9F;
+      --accent: #3B82F6;
+      --accent-hover: #2563EB;
+      --accent-soft: rgba(59, 130, 246, 0.15);
+      --success: #22C55E;
+      --warning: #F59E0B;
+      --warning-dot: #F59E0B;
+      --danger: #F87171;
+      --danger-hover: #EF4444;
+      --danger-soft: rgba(248, 113, 113, 0.12);
+      --overlay-bg: rgba(0, 0, 0, 0.65);
+      --popover-shadow: 0 14px 36px rgba(0, 0, 0, 0.52), 0 0 0 1px rgba(255, 255, 255, 0.04);
+      --modal-shadow: 0 24px 60px rgba(0, 0, 0, 0.68);
+    }
+
+    @media (max-width: 767px) {
+      :root {
+        --radius: 4px;
+        --radius-sm: 4px;
+        --page-px: 15px;
+      }
+    }
+
+    /* ================================
+       Reset & Base
+    ================================ */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding-left: var(--page-px);
+      padding-right: var(--page-px);
+    }
+
+    .only-mobile {
+      display: none;
+    }
+
+    .only-desktop {
+      display: inline;
+    }
+
+    /* ================================
+       Compact Single-Floor Header
+    ================================ */
+    .app-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      overflow-x: clip;
+    }
+
+    .header-bar {
+      display: flex;
+      align-items: stretch;
+      gap: 12px;
+      min-height: 50px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .brand-wordmark {
+      font-size: 15px;
+      font-weight: 750;
+      letter-spacing: -0.025em;
+      color: var(--text);
+      white-space: nowrap;
+      margin: 0;
+    }
+
+    .header-divider {
+      width: 1px;
+      height: 20px;
+      background: var(--border);
+      flex-shrink: 0;
+    }
+
+    .tabs-scroll {
+      display: flex;
+      align-items: stretch;
+      gap: 2px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      flex: 1;
+      min-width: 0;
+      scrollbar-width: none;
+    }
+
+    .tabs-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 0 12px;
+      min-height: 50px;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: color 0.14s, border-color 0.14s;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+    }
+
+    .tab-btn.is-active {
+      color: var(--text);
+      font-weight: 600;
+      border-bottom-color: var(--tab-accent, var(--accent));
+    }
+
+    .tab-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--tab-accent, var(--accent));
+      flex-shrink: 0;
+    }
+
+    .tab-count {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      font-weight: 500;
+    }
+
+    .tab-btn.is-active .tab-count {
+      color: var(--text-secondary);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      padding: 8px 0;
+    }
+
+    /* ================================
+       Buttons
+    ================================ */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1;
+      white-space: nowrap;
+      transition: background 0.14s, border-color 0.14s, color 0.14s;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+      color: #FFFFFF;
+    }
+
+    .btn-primary.is-copied,
+    .btn-copy-part.is-copied,
+    .btn.is-copied {
+      background: #15803D !important;
+      border-color: #15803D !important;
+      color: #FFFFFF !important;
+    }
+
+    .btn-copy-main {
+      min-width: 96px;
+      height: 32px;
+      padding: 0 12px;
+      font-size: 12.5px;
+    }
+
+    .btn-copy-part {
+      height: 30px;
+      padding: 0 11px;
+      font-size: 12.5px;
+      font-weight: 550;
+      background: var(--surface-subtle);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .btn-copy-part:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .btn-copy-part.is-last {
+      border-color: var(--success);
+      color: var(--success);
+      background: var(--surface);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--text-secondary);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-hover);
+      border-color: transparent;
+      color: var(--text);
+    }
+
+    .btn-toggle.is-active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: var(--danger-hover);
+      border-color: var(--danger-hover);
+    }
+
+    .btn-danger-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--danger);
+    }
+
+    .btn-danger-ghost:hover:not(:disabled) {
+      background: var(--danger-soft);
+      border-color: transparent;
+    }
+
+    .btn-sm {
+      height: 30px;
+      padding: 0 10px;
+      font-size: 12.5px;
+    }
+
+    .btn-icon {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+    }
+
+    .btn-icon-sm {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+    }
+
+    /* ================================
+       Main Workspace & Toolbar
+    ================================ */
+    main.container {
+      flex: 1;
+      padding-top: 16px;
+      padding-bottom: 28px;
+    }
+
+    .storage-banner {
+      display: none;
+      margin-bottom: 12px;
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      background: var(--danger-soft);
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      font-size: 13px;
+    }
+
+    .storage-banner.is-visible {
+      display: block;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+      display: flex;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 34px;
+      padding: 0 32px 0 33px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.14s, box-shadow 0.14s;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 5px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text-muted);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .search-clear:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+
+    .search-clear.is-visible {
+      display: flex;
+    }
+
+    .scope-switch {
+      display: inline-flex;
+      align-items: stretch;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+      height: 34px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .scope-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      border-radius: calc(var(--radius-sm) - 2px);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 0 10px;
+      white-space: nowrap;
+      transition: background 0.14s, color 0.14s;
+    }
+
+    .scope-btn:hover {
+      color: var(--text);
+    }
+
+    .scope-btn.is-active {
+      background: var(--surface-hover);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .workspace-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+      min-height: 20px;
+      flex-wrap: wrap;
+    }
+
+    .meta-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .reorder-hint {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* ================================
+       Stacked Ledger (No Nested Boxes)
+    ================================ */
+    .prompt-ledger {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .ledger-section-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 16px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .prompt-row {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding: 11px 14px 11px 8px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      transition: background 0.12s;
+    }
+
+    .prompt-row:last-child {
+      border-bottom: none;
+    }
+
+    .prompt-row:hover {
+      background: var(--surface-subtle);
+    }
+
+    .prompt-row.is-dragging {
+      opacity: 0.35;
+      background: var(--surface-hover);
+    }
+
+    .prompt-row.drop-before::before,
+    .prompt-row.drop-after::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--accent);
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .prompt-row.drop-before::before {
+      top: -1px;
+    }
+
+    .prompt-row.drop-after::after {
+      bottom: -1px;
+    }
+
+    .row-main {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    /* Drag handle */
+    .drag-handle {
+      width: 24px;
+      height: 30px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      opacity: 0.45;
+      cursor: grab;
+      flex-shrink: 0;
+      border-radius: 4px;
+      user-select: none;
+      touch-action: none;
+      transition: opacity 0.14s, color 0.14s, background 0.14s;
+    }
+
+    .prompt-row:hover .drag-handle {
+      opacity: 0.9;
+    }
+
+    .drag-handle:hover {
+      color: var(--text);
+      background: var(--surface-hover);
+    }
+
+    .drag-handle:active {
+      cursor: grabbing;
+    }
+
+    .drag-handle.is-disabled {
+      opacity: 0.18;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    /* Title & note */
+    .row-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .row-title-line {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .row-title-btn {
+      padding: 0;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      text-align: left;
+      line-height: 1.35;
+      letter-spacing: -0.01em;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 100%;
+    }
+
+    .row-title-btn:hover {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .row-title-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      border-radius: 3px;
+    }
+
+    .pin-mark {
+      color: var(--accent);
+      display: inline-flex;
+      flex-shrink: 0;
+    }
+
+    .row-tab-origin {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      border-radius: 999px;
+      padding: 1px 7px;
+      height: 20px;
+      white-space: nowrap;
+      max-width: 130px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .row-tab-origin:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .row-note {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Right side controls: ... strictly left of Copy */
+    .row-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      margin-left: auto;
+    }
+
+    .btn-more {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.14s, color 0.14s, border-color 0.14s;
+    }
+
+    .btn-more:hover,
+    .btn-more.is-open {
+      background: var(--surface-hover);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .reorder-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Multi-part buttons strip (no preview text) */
+    .row-parts-strip {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      padding-left: 32px;
+    }
+
+    .last-copied-inline {
+      font-size: 11.5px;
+      color: var(--success);
+      margin-left: 4px;
+      white-space: nowrap;
+    }
+
+    /* Highlight flash on new item */
+    @keyframes rowFlash {
+      0% { background: var(--accent-soft); }
+      100% { background: transparent; }
+    }
+
+    .prompt-row.is-new {
+      animation: rowFlash 1.2s ease-out;
+    }
+
+    /* ================================
+       Empty State
+    ================================ */
+    .empty-state {
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      padding: 44px 20px;
+      text-align: center;
+    }
+
+    .empty-state h2 {
+      font-size: 15px;
+      font-weight: 650;
+      margin: 0 0 6px;
+      color: var(--text);
+    }
+
+    .empty-state p {
+      font-size: 13px;
+      color: var(--text-muted);
+      max-width: 420px;
+      margin: 0 auto 18px;
+    }
+
+    .empty-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* ================================
+       Footer
+    ================================ */
+    .app-footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 12px 0;
+      margin-top: auto;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .backup-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--border-strong);
+      flex-shrink: 0;
+    }
+
+    .backup-status.is-dirty {
+      color: var(--warning);
+      font-weight: 500;
+    }
+
+    .backup-status.is-dirty .status-dot {
+      background: var(--warning-dot);
+    }
+
+    .backup-status.is-clean {
+      color: var(--success);
+    }
+
+    .backup-status.is-clean .status-dot {
+      background: var(--success);
+    }
+
+    .footer-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn-export-dirty {
+      position: relative;
+    }
+
+    .dirty-pip {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--warning-dot);
+      display: none;
+      flex-shrink: 0;
+    }
+
+    .dirty-pip.is-visible {
+      display: inline-block;
+    }
+
+    /* ================================
+       Action Menu (⋯ Popover / Sheet)
+    ================================ */
+    .menu-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      display: none;
+      background: transparent;
+    }
+
+    .menu-backdrop.is-open {
+      display: block;
+    }
+
+    .action-menu {
+      position: fixed;
+      z-index: 71;
+      min-width: 215px;
+      max-width: 260px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--popover-shadow);
+      padding: 5px;
+      display: none;
+    }
+
+    .action-menu.is-open {
+      display: block;
+    }
+
+    .menu-sheet-header {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px 9px;
+      border-bottom: 1px solid var(--border);
+      margin: -5px -5px 5px;
+    }
+
+    .menu-sheet-title {
+      font-size: 13.5px;
+      font-weight: 650;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .menu-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border: none;
+      border-radius: calc(var(--radius-sm) - 1px);
+      background: transparent;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 450;
+      text-align: left;
+      transition: background 0.12s;
+    }
+
+    .menu-item:hover:not(:disabled) {
+      background: var(--surface-hover);
+    }
+
+    .menu-item svg {
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .menu-item.is-danger {
+      color: var(--danger);
+    }
+
+    .menu-item.is-danger svg {
+      color: var(--danger);
+    }
+
+    .menu-item.is-danger:hover:not(:disabled) {
+      background: var(--danger-soft);
+    }
+
+    .menu-sep {
+      height: 1px;
+      background: var(--border);
+      margin: 4px 2px;
+    }
+
+    /* ================================
+       Modals
+    ================================ */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--overlay-bg);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px var(--page-px);
+      z-index: 60;
+      overflow-y: auto;
+    }
+
+    .modal-overlay.is-open {
+      display: flex;
+    }
+
+    .modal-overlay.layer-high {
+      z-index: 80;
+    }
+
+    .modal-overlay.layer-top {
+      z-index: 95;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 720px;
+      max-height: 90vh;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--modal-shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      margin: auto;
+    }
+
+    .modal-dialog.modal-sm {
+      max-width: 440px;
+    }
+
+    .modal-dialog.modal-md {
+      max-width: 580px;
+    }
+
+    .modal-header {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+      overflow-wrap: anywhere;
+    }
+
+    .modal-body {
+      padding: 16px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-footer {
+      padding: 11px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .modal-footer-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    /* View Modal Reader */
+    .view-meta-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .view-note-box {
+      padding: 9px 12px;
+      border-left: 2px solid var(--border-strong);
+      background: var(--surface-subtle);
+      font-size: 13px;
+      color: var(--text-secondary);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .view-part {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    .view-part-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 11px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .view-part-text {
+      margin: 0;
+      padding: 12px 13px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.58;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+      background: var(--surface);
+    }
+
+    /* Forms */
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 10px;
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.14s, box-shadow 0.14s;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .textarea {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.55;
+      min-height: 180px;
+      resize: vertical;
+    }
+
+    .textarea-note {
+      font-family: var(--font-sans);
+      min-height: 54px;
+      font-size: 13px;
+    }
+
+    .field-error {
+      color: var(--danger);
+      font-size: 12px;
+      display: none;
+    }
+
+    .field-error.is-visible {
+      display: block;
+    }
+
+    .checkbox-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-row input {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--accent);
+    }
+
+    .parts-editor {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .part-editor-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      background: var(--surface-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .part-editor-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .part-editor-label-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .part-num {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      min-width: 22px;
+    }
+
+    /* Swatches */
+    .color-palette {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .color-swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: none;
+      padding: 0;
+      background: var(--swatch-color);
+      cursor: pointer;
+    }
+
+    .color-swatch.is-selected {
+      box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--swatch-color);
+    }
+
+    .color-swatch-sm {
+      width: 18px;
+      height: 18px;
+    }
+
+    /* Manage Tabs */
+    .manage-tab-list {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    .manage-tab-item {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .manage-tab-item:last-child {
+      border-bottom: none;
+    }
+
+    .manage-tab-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .manage-tab-name {
+      flex: 1;
+      min-width: 140px;
+      height: 32px;
+      padding: 0 9px;
+    }
+
+    /* Radio Option Cards */
+    .radio-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      cursor: pointer;
+      background: var(--surface);
+    }
+
+    .radio-card.is-selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .radio-card.is-danger.is-selected {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .radio-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+    }
+
+    .radio-head input {
+      margin-top: 3px;
+      accent-color: var(--accent);
+    }
+
+    .radio-card.is-danger input {
+      accent-color: var(--danger);
+    }
+
+    .hint-text {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .summary-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* Toast */
+    .toast-region {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+      max-width: calc(100% - 30px);
+    }
+
+    .toast {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 14px;
+      border-radius: var(--radius);
+      background: #18181B;
+      color: #FAFAFA;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--popover-shadow);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      animation: toastIn 0.15s ease-out;
+    }
+
+    .toast.is-success {
+      background: #14532D;
+      border-color: #16A34A;
+    }
+
+    .toast.is-error {
+      background: #7F1D1D;
+      border-color: #DC2626;
+    }
+
+    .toast-undo {
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+      border-radius: 4px;
+      padding: 3px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .toast-undo:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ================================
+       Mobile Layout (≤ 767px) — Polished v2.1
+    ================================ */
+    @media (max-width: 767px) {
+      .only-desktop {
+        display: none;
+      }
+
+      .only-mobile {
+        display: inline;
+      }
+
+      /* Header: uniform borderless icon buttons + edge-to-edge tab divider */
+      .header-bar {
+        flex-wrap: wrap;
+        gap: 0;
+        min-height: 0;
+      }
+
+      .brand {
+        flex: 1;
+        height: 46px;
+      }
+
+      .header-divider {
+        display: none;
+      }
+
+      .header-controls {
+        height: 46px;
+        padding: 0;
+        gap: 2px;
+      }
+
+      #btnAddTab,
+      #btnManageTabs {
+        width: 34px;
+        height: 34px;
+        padding: 0;
+        border-color: transparent;
+        background: transparent;
+        color: var(--text-secondary);
+      }
+
+      #btnAddTab:hover,
+      #btnManageTabs:hover {
+        background: var(--surface-hover);
+        color: var(--text);
+      }
+
+      .tabs-scroll {
+        order: 3;
+        flex: 0 0 calc(100% + var(--page-px) * 2);
+        width: calc(100% + var(--page-px) * 2);
+        margin-left: calc(var(--page-px) * -1);
+        margin-right: calc(var(--page-px) * -1);
+        padding-left: calc(var(--page-px) - 10px);
+        padding-right: var(--page-px);
+        border-top: 1px solid var(--border);
+      }
+
+      .tab-btn {
+        min-height: 40px;
+        padding: 0 10px;
+        font-size: 13px;
+      }
+
+      /* Toolbar: uniform 36px height, balanced proportions down to 360px */
+      main.container {
+        padding-top: 14px;
+        padding-bottom: 24px;
+      }
+
+      .toolbar {
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+
+      .search-wrap {
+        flex: 1 0 100%;
+      }
+
+      .search-input {
+        height: 36px;
+        font-size: 14px;
+      }
+
+      .scope-switch {
+        height: 36px;
+        flex-shrink: 0;
+      }
+
+      .scope-btn {
+        font-size: 12.5px;
+        padding: 0 11px;
+      }
+
+      #btnReorderMode {
+        height: 36px;
+        padding: 0 11px;
+        font-size: 12.5px;
+        flex-shrink: 0;
+      }
+
+      .btn-add-prompt {
+        flex: 1;
+        min-width: 0;
+        height: 36px;
+        padding: 0 12px;
+        font-size: 12.5px;
+      }
+
+      /* Keep Safari iOS from auto-zooming on focused form fields without enlarging Android UI */
+      @supports (-webkit-touch-callout: none) {
+        .input, .select, .textarea, .search-input {
+          font-size: 16px;
+        }
+      }
+
+      .workspace-meta {
+        font-size: 12px;
+        margin-bottom: 8px;
+        gap: 6px;
+      }
+
+      /* Ledger rows: compact 1-floor single-row layout matching desktop rhythm */
+      .prompt-row {
+        padding: 10px 11px 10px 12px;
+      }
+
+      .row-main {
+        display: flex;
+        align-items: center;
+        flex-wrap: nowrap;
+        gap: 8px;
+      }
+
+      .drag-handle {
+        display: none;
+      }
+
+      .row-content {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .row-title-line {
+        flex-wrap: wrap;
+        row-gap: 3px;
+        gap: 6px;
+      }
+
+      .row-title-btn {
+        font-size: 14px;
+        white-space: normal;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow-wrap: anywhere;
+      }
+
+      .row-note {
+        font-size: 12px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .row-actions {
+        width: auto;
+        margin-left: auto;
+        padding-top: 0;
+        gap: 4px;
+        flex-shrink: 0;
+      }
+
+      .btn-more {
+        width: 32px;
+        height: 32px;
+      }
+
+      .btn-copy-main {
+        min-width: 88px;
+        height: 32px;
+        padding: 0 8px;
+        font-size: 12.5px;
+      }
+
+      .reorder-controls {
+        gap: 5px;
+      }
+
+      .reorder-controls .btn {
+        width: 34px;
+        height: 32px;
+        padding: 0;
+      }
+
+      .prompt-row.is-multi .row-main {
+        align-items: flex-start;
+      }
+
+      .row-parts-strip {
+        padding-left: 0;
+        margin-top: 8px;
+      }
+
+      .row-parts-strip .btn-copy-part {
+        flex: 1 1 calc(50% - 6px);
+        min-height: 34px;
+      }
+
+      .last-copied-inline {
+        flex: 1 0 100%;
+        margin-left: 0;
+        margin-top: 2px;
+      }
+
+      /* Mobile Action Menu -> Bottom Sheet */
+      .menu-backdrop.is-open {
+        background: var(--overlay-bg);
+      }
+
+      .action-menu.is-open {
+        left: 15px !important;
+        right: 15px !important;
+        bottom: 15px !important;
+        top: auto !important;
+        min-width: 0;
+        max-width: none;
+        width: auto;
+        border-radius: var(--radius);
+        padding: 6px;
+      }
+
+      .menu-sheet-header {
+        display: flex;
+      }
+
+      .menu-item {
+        min-height: 44px;
+        padding: 0 12px;
+        font-size: 14px;
+      }
+
+      .form-grid-2 {
+        grid-template-columns: 1fr;
+      }
+
+      /* Footer: clean equal-width row with short labels */
+      .footer-inner {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+
+      .footer-actions {
+        display: flex;
+        gap: 6px;
+      }
+
+      .footer-actions .btn {
+        flex: 1 1 0;
+        min-width: 0;
+        height: 36px;
+        padding: 0 6px;
+        font-size: 12px;
+      }
+
+      .conflict-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ================================
+       GitHub Sync Additions (Minimal)
+    ================================ */
+    .backup-status.is-error {
+      color: var(--danger);
+      font-weight: 500;
+    }
+
+    .backup-status.is-error .status-dot {
+      background: var(--danger);
+    }
+
+    .backup-status.is-syncing .status-dot {
+      background: var(--accent);
+      animation: syncPulse 1.1s ease-in-out infinite;
+    }
+
+    @keyframes syncPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .btn-sync {
+      position: relative;
+    }
+
+    .sync-pip {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--border-strong);
+      display: none;
+      flex-shrink: 0;
+    }
+
+    .sync-pip.is-visible {
+      display: inline-block;
+    }
+
+    .sync-pip.is-ok {
+      background: var(--success);
+    }
+
+    .sync-pip.is-warn {
+      background: var(--warning-dot);
+    }
+
+    .sync-pip.is-err {
+      background: var(--danger);
+    }
+
+    .sync-pip.is-syncing {
+      background: var(--accent);
+      animation: syncPulse 1.1s ease-in-out infinite;
+    }
+
+    .input-with-btn {
+      display: flex;
+      gap: 6px;
+      align-items: stretch;
+    }
+
+    .input-with-btn .input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .sync-status-card {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sync-status-line {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .sync-status-meta {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      overflow-wrap: anywhere;
+    }
+
+    .sync-action-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .conflict-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .conflict-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .conflict-card strong {
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .conflict-meta {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <!-- Compact Header + Tabs -->
+  <header class="app-header">
+    <div class="container">
+      <div class="header-bar">
+        <div class="brand">
+          <h1 class="brand-wordmark">Prompt Hub</h1>
+          <span class="header-divider" aria-hidden="true"></span>
+        </div>
+
+        <nav class="tabs-scroll" id="tabsScroll" role="tablist" aria-label="Daftar Tab"></nav>
+
+        <div class="header-controls">
+          <button type="button" class="btn btn-sm" id="btnAddTab" title="Tambah tab baru" aria-label="Tambah tab baru">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            <span class="only-desktop">Tab</span>
+          </button>
+          <button type="button" class="btn btn-ghost btn-icon" id="btnManageTabs" title="Kelola Tab" aria-label="Kelola Tab">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="container">
+    <div class="storage-banner" id="storageBanner" role="alert"></div>
+
+    <div class="toolbar">
+      <div class="search-wrap">
+        <span class="search-icon" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        </span>
+        <input type="search" class="search-input" id="searchInput" placeholder="Cari prompt..." aria-label="Cari prompt" autocomplete="off" />
+        <button type="button" class="search-clear" id="searchClear" title="Bersihkan pencarian" aria-label="Bersihkan pencarian">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <div class="scope-switch" role="group" aria-label="Cakupan pencarian">
+        <button type="button" class="scope-btn is-active" id="scopeCurrent" data-scope="current" aria-label="Tab ini">
+          <span class="only-desktop">Tab ini</span><span class="only-mobile">Tab</span>
+        </button>
+        <button type="button" class="scope-btn" id="scopeAll" data-scope="all">Semua</button>
+      </div>
+
+      <button type="button" class="btn btn-toggle" id="btnReorderMode" title="Aktifkan mode atur urutan (↑/↓)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 15 12 20 17 15"></polyline><polyline points="7 9 12 4 17 9"></polyline></svg>
+        <span id="reorderBtnLabel"><span class="only-desktop">Urutkan</span><span class="only-mobile">Urut</span></span>
+      </button>
+
+      <button type="button" class="btn btn-primary btn-add-prompt" id="btnAddPrompt">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        <span>Prompt</span>
+      </button>
+    </div>
+
+    <div class="workspace-meta" id="workspaceMeta"></div>
+    <section id="promptList" aria-live="polite"></section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="backup-status" id="backupStatus">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="backupStatusText">Penyimpanan lokal aktif</span>
+        </div>
+        <div class="footer-actions">
+          <button type="button" class="btn btn-sm btn-sync" id="btnSyncSettings" title="Sinkronisasi GitHub" aria-label="Sinkronisasi GitHub">
+            <span class="sync-pip" id="syncBtnPip" aria-hidden="true"></span>
+            <span>Sync</span>
+          </button>
+          <button type="button" class="btn btn-sm btn-export-dirty" id="btnExportJson" title="Unduh backup JSON" aria-label="Export JSON">
+            <span class="dirty-pip" id="exportDirtyDot" aria-hidden="true"></span>
+            <span class="only-desktop">Export JSON</span><span class="only-mobile">Export</span>
+          </button>
+          <button type="button" class="btn btn-sm" id="btnImportJson" title="Pulihkan atau gabungkan backup JSON" aria-label="Import JSON">
+            <span class="only-desktop">Import JSON</span><span class="only-mobile">Import</span>
+          </button>
+          <input type="file" id="importFileInput" accept=".json,application/json" hidden />
+          <button type="button" class="btn btn-sm" id="btnThemeToggle" title="Ganti tema"></button>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Unified Action Menu (⋯ Popover on Desktop / Bottom Sheet on Mobile) -->
+  <div class="menu-backdrop" id="actionMenuBackdrop"></div>
+  <div class="action-menu" id="actionMenu" role="menu" aria-hidden="true">
+    <div class="menu-sheet-header">
+      <span class="menu-sheet-title" id="actionMenuHeader"></span>
+      <button type="button" class="btn btn-ghost btn-icon-sm" id="actionMenuClose" aria-label="Tutup menu">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <div id="actionMenuList"></div>
+  </div>
+
+  <!-- Modal: Lihat Isi Lengkap (Read-only Viewer) -->
+  <div class="modal-overlay" id="viewModal" role="dialog" aria-modal="true" aria-labelledby="viewModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 class="modal-title" id="viewModalTitle"></h2>
+        <button type="button" class="btn btn-ghost btn-icon-sm" data-close="viewModal" aria-label="Tutup">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="view-meta-line" id="viewModalMeta"></div>
+        <div class="view-note-box" id="viewModalNote" style="display:none;"></div>
+        <div id="viewModalBody" style="display:flex;flex-direction:column;gap:12px;"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm" id="viewEditBtn">Edit</button>
+        <div class="modal-footer-right">
+          <button type="button" class="btn btn-sm" data-close="viewModal">Tutup</button>
+          <button type="button" class="btn btn-sm btn-primary" id="viewPrimaryCopyBtn" style="display:none;">Salin Prompt</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Tambah / Edit Prompt -->
+  <div class="modal-overlay" id="promptModal" role="dialog" aria-modal="true" aria-labelledby="promptModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 class="modal-title" id="promptModalTitle">Tambah Prompt</h2>
+        <button type="button" class="btn btn-ghost btn-icon-sm" id="closePromptModal" aria-label="Tutup">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="pmTitle">Judul Prompt</label>
+            <input type="text" class="input" id="pmTitle" placeholder="Mis. Olah Berita Utama" maxlength="140" />
+            <span class="field-error" id="pmTitleError"></span>
+          </div>
+          <div class="field">
+            <label for="pmTab">Tab</label>
+            <select class="select" id="pmTab"></select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="pmNote">Catatan Singkat (opsional)</label>
+          <textarea class="textarea textarea-note" id="pmNote" placeholder="Pengingat ringkas fungsi atau cara pakai..."></textarea>
+        </div>
+
+        <div class="field">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <label>Isi Prompt <span style="font-weight:400;color:var(--text-muted);">(teks murni utuh)</span></label>
+            <button type="button" class="btn btn-sm" id="btnAddPart">+ Tambah Bagian</button>
+          </div>
+          <div class="parts-editor" id="partsEditor"></div>
+          <span class="field-error" id="pmPartsError"></span>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="pmPinned" />
+          <span>Pin ke bagian atas tab</span>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <span class="hint-text">Ctrl + Enter untuk menyimpan</span>
+        <div class="modal-footer-right">
+          <button type="button" class="btn btn-sm" id="cancelPromptModal">Batal</button>
+          <button type="button" class="btn btn-sm btn-primary" id="savePromptBtn">Simpan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Tambah Tab -->
+  <div class="modal-overlay" id="addTabModal" role="dialog" aria-modal="true" aria-labelledby="addTabModalTitle">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h2 class="modal-title" id="addTabModalTitle">Tambah Tab Baru</h2>
+        <button type="button" class="btn btn-ghost btn-icon-sm" data-close="addTabModal" aria-label="Tutup">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label for="newTabName">Nama Tab / Website</label>
+          <input type="text" class="input" id="newTabName" placeholder="Mis. Website A, Riset, Coding" maxlength="60" />
+          <span class="field-error" id="newTabError"></span>
+        </div>
+        <div class="field">
+          <label>Warna Penanda</label>
+          <div class="color-palette" id="newTabColors"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <div class="modal-footer-right">
+          <button type="button" class="btn btn-sm" data-close="addTabModal">Batal</button>
+          <button type="button" class="btn btn-sm btn-primary" id="saveNewTabBtn">Buat Tab</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Kelola Tab -->
+  <div class="modal-overlay" id="manageTabsModal" role="dialog" aria-modal="true" aria-labelledby="manageTabsTitle">
+    <div class="modal-dialog modal-md">
+      <div class="modal-header">
+        <h2 class="modal-title" id="manageTabsTitle">Kelola Tab</h2>
+        <button type="button" class="btn btn-ghost btn-icon-sm" data-close="manageTabsModal" aria-label="Tutup">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="hint-text">Atur urutan tab (atas = paling kiri), ubah nama, warna penanda, atau hapus tab dengan aman.</p>
+        <div class="manage-tab-list" id="manageTabList"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm" id="manageAddTabShortcut">+ Tab Baru</button>
+        <div class="modal-footer-right">
+          <button type="button" class="btn btn-sm btn-primary" data-close="manageTabsModal">Selesai</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Hapus Tab Berpengaman -->
+  <div class="modal-overlay layer-high" id="deleteTabModal" role="dialog" aria-modal="true" aria-labelledby="deleteTabTitle">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h2 class="modal-title" id="deleteTabTitle">Hapus Tab</h2>
+        <button type="button" class="btn btn-ghost btn-icon-sm" data-close="deleteTabModal" aria-label="Tutup">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="summary-box" id="deleteTabSummary"></div>
+        <label class="radio-card is-selected" id="dtOptMoveCard">
+          <div class="radio-head">
+            <input type="radio" name="deleteTabMode" value="move" id="dtModeMove" checked />
+            <div>
+              <strong>Pindahkan prompt ke tab lain</strong>
+              <p class="hint-text">Seluruh prompt tetap aman di tab tujuan.</p>
+            </div>
+          </div>
+          <select class="select" id="dtTargetTab"></select>
+        </label>
+        <label class="radio-card is-danger" id="dtOptWipeCard">
+          <div class="radio-head">
+            <input type="radio" name="deleteTabMode" value="wipe" id="dtModeWipe" />
+            <div>
+              <strong>Hapus tab beserta isinya</strong>
+              <p class="hint-text">Semua prompt di tab ini akan terhapus permanen.</p>
+            </div>
+          </div>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <div class="modal-footer-right">
+          <button type="button" class="btn btn-sm" data-close="deleteTabModal">Batal</button>
+          <button type="button" class="btn btn-sm btn-danger" id="confirmDeleteTabBtn">Lanjutkan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Duplikat Prompt -->
+  <div class="modal-overlay" id="duplicateModal" role="dialog" aria-modal="true" aria-labelledby="duplicateModalTitle">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h2 class="modal-title" id="duplicateModalTitle">Duplikat Prompt</h2>
+        <button type="button" class="btn btn-ghost btn-icon-sm" data-close="duplicateModal" aria-label="Tutup">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label for="dupTitle">Judul Baru</label>
+          <input type="text" class="input" id="dupTitle" maxlength="140" />
+          <span class="field-error" id="dupError"></span>
+        </div>
+        <div class="field">
+          <label for="dupTab">Tab Tujuan</label>
+          <select class="select" id="dupTab"></select>
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="dupOpenTarget" checked />
+          <span>Pindah ke tab tujuan setelah duplikat</span>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <div class="modal-footer-right">
+          <button type="button" class="btn btn-sm" data-close="duplicateModal">Batal</button>
+          <button type="button" class="btn btn-sm btn-primary" id="confirmDuplicateBtn">Duplikat</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Import JSON -->
+  <div class="modal-overlay" id="importModal" role="dialog" aria-modal="true" aria-labelledby="importModalTitle">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h2 class="modal-title" id="importModalTitle">Import Backup JSON</h2>
+        <button type="button" class="btn btn-ghost btn-icon-sm" data-close="importModal" aria-label="Tutup">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="summary-box" id="importSummary"></div>
+        <label class="radio-card is-selected" id="impOptMergeCard">
+          <div class="radio-head">
+            <input type="radio" name="importMode" value="merge" id="impModeMerge" checked />
+            <div>
+              <strong>Gabungkan dengan data saat ini</strong>
+              <p class="hint-text">Menambahkan tab dan prompt baru tanpa menghapus data lama.</p>
+            </div>
+          </div>
+        </label>
+        <label class="radio-card is-danger" id="impOptReplaceCard">
+          <div class="radio-head">
+            <input type="radio" name="importMode" value="replace" id="impModeReplace" />
+            <div>
+              <strong>Timpa seluruh data saat ini</strong>
+              <p class="hint-text">Mengganti seluruh tab dan prompt lokal dengan isi file ini.</p>
+            </div>
+          </div>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <div class="modal-footer-right">
+          <button type="button" class="btn btn-sm" data-close="importModal">Batal</button>
+          <button type="button" class="btn btn-sm btn-primary" id="confirmImportBtn">Proses Import</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Konfirmasi -->
+  <div class="modal-overlay layer-top" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h2 class="modal-title" id="confirmTitle">Konfirmasi</h2>
+        <button type="button" class="btn btn-ghost btn-icon-sm" id="confirmCancelX" aria-label="Tutup">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage" style="margin:0;color:var(--text-secondary);font-size:13.5px;"></p>
+      </div>
+      <div class="modal-footer">
+        <div class="modal-footer-right">
+          <button type="button" class="btn btn-sm" id="confirmCancelBtn">Batal</button>
+          <button type="button" class="btn btn-sm btn-danger" id="confirmOkBtn">Lanjutkan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Fallback Salin Manual -->
+  <div class="modal-overlay layer-top" id="manualCopyModal" role="dialog" aria-modal="true" aria-labelledby="manualCopyTitle">
+    <div class="modal-dialog modal-md">
+      <div class="modal-header">
+        <h2 class="modal-title" id="manualCopyTitle">Salin Manual</h2>
+        <button type="button" class="btn btn-ghost btn-icon-sm" data-close="manualCopyModal" aria-label="Tutup">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="hint-text">Clipboard otomatis dibatasi browser. Teks di bawah sudah disorot — tekan <strong>Ctrl + C</strong> (atau tahan lalu Salin di HP).</p>
+        <textarea class="textarea" id="manualCopyTextarea" readonly></textarea>
+      </div>
+      <div class="modal-footer">
+        <div class="modal-footer-right">
+          <button type="button" class="btn btn-sm btn-primary" data-close="manualCopyModal">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Pengaturan Sinkronisasi GitHub -->
+  <div class="modal-overlay" id="syncModal" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
+    <div class="modal-dialog modal-md">
+      <div class="modal-header">
+        <h2 class="modal-title" id="syncModalTitle">Sinkronisasi GitHub</h2>
+        <button type="button" class="btn btn-ghost btn-icon-sm" data-close="syncModal" aria-label="Tutup">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="sync-status-card" id="syncStatusCard">
+          <div class="sync-status-line">
+            <span class="status-dot" id="syncModalDot" aria-hidden="true"></span>
+            <span id="syncModalStateText">Belum terhubung</span>
+          </div>
+          <div class="sync-status-meta" id="syncModalMetaText">Isi detail repo private &amp; token untuk mulai sinkronisasi.</div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="ghOwner">Owner / Username GitHub</label>
+            <input type="text" class="input" id="ghOwner" placeholder="mis. usernamekamu" autocomplete="off" spellcheck="false" />
+          </div>
+          <div class="field">
+            <label for="ghRepo">Nama Repo Private</label>
+            <input type="text" class="input" id="ghRepo" placeholder="mis. prompt-hub-data" autocomplete="off" spellcheck="false" />
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="ghPath">Path File JSON</label>
+            <input type="text" class="input" id="ghPath" placeholder="prompts.json" autocomplete="off" spellcheck="false" />
+          </div>
+          <div class="field">
+            <label for="ghBranch">Branch</label>
+            <input type="text" class="input" id="ghBranch" placeholder="main" autocomplete="off" spellcheck="false" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="ghToken">Fine-grained Personal Access Token (PAT)</label>
+          <div class="input-with-btn">
+            <input type="password" class="input" id="ghToken" placeholder="github_pat_..." autocomplete="off" spellcheck="false" />
+            <button type="button" class="btn btn-sm" id="btnToggleGhToken" style="height:auto;">Lihat</button>
+          </div>
+          <p class="hint-text">Token hanya disimpan di browser perangkat ini dan dikirim langsung ke api.github.com. Batasi izin token ke <strong>Contents: Read &amp; write</strong> hanya pada repo private data.</p>
+          <span class="field-error" id="syncFormError"></span>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="ghAutoSync" checked />
+          <span>Sinkron otomatis saat halaman dibuka &amp; saat ada perubahan</span>
+        </label>
+
+        <div class="sync-action-row" id="syncManualActions" style="display:none;">
+          <button type="button" class="btn btn-sm" id="btnGhPull">Tarik dari GitHub</button>
+          <button type="button" class="btn btn-sm" id="btnGhPush">Kirim ke GitHub</button>
+          <button type="button" class="btn btn-sm btn-danger-ghost" id="btnGhDisconnect" style="margin-left:auto;">Putus Koneksi</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <span class="hint-text">Data lokal tetap tersimpan jika offline.</span>
+        <div class="modal-footer-right">
+          <button type="button" class="btn btn-sm" data-close="syncModal">Tutup</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btnGhSaveTest">Simpan &amp; Tes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Konflik Sinkronisasi -->
+  <div class="modal-overlay layer-high" id="conflictModal" role="dialog" aria-modal="true" aria-labelledby="conflictModalTitle">
+    <div class="modal-dialog modal-md">
+      <div class="modal-header">
+        <h2 class="modal-title" id="conflictModalTitle">Konflik Sinkronisasi</h2>
+        <button type="button" class="btn btn-ghost btn-icon-sm" data-close="conflictModal" aria-label="Tutup">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="hint-text" style="font-size:13px;color:var(--text-secondary);">Isi data di perangkat ini berbeda dengan versi terbaru di repo private GitHub. Tidak ada data yang ditimpa otomatis — pilih tindakan yang aman:</p>
+        <div class="conflict-grid">
+          <div class="conflict-card">
+            <strong>Versi Lokal (Perangkat Ini)</strong>
+            <div id="conflictLocalCount"></div>
+            <div class="conflict-meta" id="conflictLocalMeta"></div>
+          </div>
+          <div class="conflict-card">
+            <strong>Versi GitHub (Remote)</strong>
+            <div id="conflictRemoteCount"></div>
+            <div class="conflict-meta" id="conflictRemoteMeta"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm" id="btnConflictExport">Export Lokal Dulu</button>
+        <div class="modal-footer-right">
+          <button type="button" class="btn btn-sm" id="btnConflictUseRemote">Pakai Versi GitHub</button>
+          <button type="button" class="btn btn-sm btn-danger" id="btnConflictUseLocal">Timpa GitHub</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ================================
+         Constants & Icons
+      ================================ */
+      const STORAGE_KEY_V2 = 'prompt_hub_data_v2';
+      const STORAGE_KEY_V1 = 'prompt_hub_data_v1';
+      const GH_CONFIG_KEY = 'prompt_hub_gh_config_v1';
+      const GH_API_VERSION = '2022-11-28';
+      const SCHEMA_VERSION = 2;
+
+      const COLOR_PALETTE = [
+        { name: 'Biru', hex: '#2563EB' },
+        { name: 'Emerald', hex: '#059669' },
+        { name: 'Oranye', hex: '#EA580C' },
+        { name: 'Rose', hex: '#E11D48' },
+        { name: 'Ungu', hex: '#7C3AED' },
+        { name: 'Cyan', hex: '#0891B2' },
+        { name: 'Indigo', hex: '#4F46E5' },
+        { name: 'Amber', hex: '#D97706' }
+      ];
+
+      const ICONS = {
+        grip: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.5"></circle><circle cx="15" cy="6" r="1.5"></circle><circle cx="9" cy="12" r="1.5"></circle><circle cx="15" cy="12" r="1.5"></circle><circle cx="9" cy="18" r="1.5"></circle><circle cx="15" cy="18" r="1.5"></circle></svg>',
+        more: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg>',
+        copy: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>',
+        check: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>',
+        pinSmall: '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 3H8a1 1 0 0 0-1 1v2a1 1 0 0 0 .3.7L9 8.4V13l-2.3 2.3A1 1 0 0 0 7.4 17H11v4.5a.5.5 0 0 0 1 0V17h3.6a1 1 0 0 0 .7-1.7L14 13V8.4l1.7-1.7A1 1 0 0 0 16 6V4a1 1 0 0 0-1-1z"></path></svg>',
+        pin: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"></path><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path></svg>',
+        eye: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>',
+        edit: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>',
+        duplicate: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>',
+        trash: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>',
+        up: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>',
+        down: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>',
+        sun: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>',
+        moon: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>',
+        x: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>'
+      };
+
+      /* ================================
+         Helpers
+      ================================ */
+      function generateId(prefix) {
+        if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+          return `${prefix}_${window.crypto.randomUUID().slice(0, 12)}`;
+        }
+        return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function sanitizeColor(hex) {
+        return /^#[0-9a-fA-F]{6}$/.test(String(hex || '')) ? hex : COLOR_PALETTE[0].hex;
+      }
+
+      function formatDateShort(iso) {
+        if (!iso) return '';
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return '';
+        try {
+          return new Intl.DateTimeFormat('id-ID', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          }).format(d);
+        } catch (e) {
+          return d.toLocaleString();
+        }
+      }
+
+      function formatTimeOnly(date) {
+        try {
+          return new Intl.DateTimeFormat('id-ID', {
+            hour: '2-digit',
+            minute: '2-digit'
+          }).format(date);
+        } catch (e) {
+          return date.toTimeString().slice(0, 5);
+        }
+      }
+
+      function getTimestampForFile() {
+        const d = new Date();
+        const pad = n => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}`;
+      }
+
+      function getNextPaletteColor(tabs) {
+        const counts = new Map();
+        COLOR_PALETTE.forEach(c => counts.set(c.hex, 0));
+        tabs.forEach(t => {
+          const hex = sanitizeColor(t.color);
+          if (counts.has(hex)) counts.set(hex, counts.get(hex) + 1);
+        });
+        let best = COLOR_PALETTE[0].hex;
+        let min = Infinity;
+        for (const c of COLOR_PALETTE) {
+          const v = counts.get(c.hex);
+          if (v < min) {
+            min = v;
+            best = c.hex;
+          }
+        }
+        return best;
+      }
+
+      function showStorageError(msg) {
+        const banner = document.getElementById('storageBanner');
+        if (!msg) {
+          banner.textContent = '';
+          banner.classList.remove('is-visible');
+          return;
+        }
+        banner.textContent = msg;
+        banner.classList.add('is-visible');
+      }
+
+      /* ================================
+         Schema Normalization & Migration
+      ================================ */
+      function createDefaultState() {
+        const tabId = generateId('tab');
+        return {
+          schemaVersion: SCHEMA_VERSION,
+          revision: 1,
+          meta: {
+            dirty: false,
+            lastExportedAt: null,
+            lastModifiedAt: null
+          },
+          settings: {
+            theme: 'light',
+            activeTabId: tabId
+          },
+          tabs: [
+            {
+              id: tabId,
+              name: 'Umum',
+              color: COLOR_PALETTE[0].hex,
+              order: 0,
+              createdAt: new Date().toISOString()
+            }
+          ],
+          prompts: []
+        };
+      }
+
+      function normalizeAllZoneOrders(tabs, prompts) {
+        tabs.forEach((tab, idx) => {
+          tab.order = idx;
+          [true, false].forEach(isPinned => {
+            const zone = prompts
+              .filter(p => p.tabId === tab.id && Boolean(p.pinned) === isPinned)
+              .sort((a, b) => {
+                const oa = Number.isFinite(a.order) ? a.order : Number.MAX_SAFE_INTEGER;
+                const ob = Number.isFinite(b.order) ? b.order : Number.MAX_SAFE_INTEGER;
+                if (oa !== ob) return oa - ob;
+                return new Date(b.updatedAt || 0).getTime() - new Date(a.updatedAt || 0).getTime();
+              });
+            zone.forEach((p, i) => { p.order = i; });
+          });
+        });
+      }
+
+      function normalizeState(raw) {
+        if (!raw || typeof raw !== 'object') return null;
+        if (!Array.isArray(raw.tabs) || !Array.isArray(raw.prompts)) return null;
+
+        const cleanTabs = [];
+        const seenTabIds = new Set();
+        raw.tabs.forEach((t, idx) => {
+          if (!t || typeof t !== 'object') return;
+          const name = typeof t.name === 'string' ? t.name.trim() : '';
+          if (!name) return;
+          let id = typeof t.id === 'string' && t.id.trim() ? t.id.trim() : generateId('tab');
+          while (seenTabIds.has(id)) id = generateId('tab');
+          seenTabIds.add(id);
+          cleanTabs.push({
+            id,
+            name: name.slice(0, 60),
+            color: sanitizeColor(t.color),
+            order: Number.isFinite(t.order) ? t.order : idx,
+            createdAt: typeof t.createdAt === 'string' ? t.createdAt : new Date().toISOString()
+          });
+        });
+
+        if (cleanTabs.length === 0) return null;
+        cleanTabs.sort((a, b) => a.order - b.order);
+
+        const fallbackTabId = cleanTabs[0].id;
+        const cleanPrompts = [];
+        const seenPromptIds = new Set();
+
+        raw.prompts.forEach((p, idx) => {
+          if (!p || typeof p !== 'object') return;
+          const title = typeof p.title === 'string' ? p.title.trim() : '';
+          if (!title) return;
+
+          let parts = [];
+          if (Array.isArray(p.parts)) {
+            parts = p.parts
+              .filter(pt => pt && typeof pt.content === 'string')
+              .map(pt => ({
+                id: typeof pt.id === 'string' && pt.id.trim() ? pt.id.trim() : generateId('prt'),
+                label: typeof pt.label === 'string' ? pt.label : '',
+                content: pt.content
+              }));
+          } else if (typeof p.content === 'string') {
+            parts = [{ id: generateId('prt'), label: '', content: p.content }];
+          }
+          if (parts.length === 0) return;
+
+          let id = typeof p.id === 'string' && p.id.trim() ? p.id.trim() : generateId('prm');
+          while (seenPromptIds.has(id)) id = generateId('prm');
+          seenPromptIds.add(id);
+
+          cleanPrompts.push({
+            id,
+            tabId: seenTabIds.has(p.tabId) ? p.tabId : fallbackTabId,
+            title: title.slice(0, 140),
+            note: typeof p.note === 'string' ? p.note : '',
+            pinned: Boolean(p.pinned),
+            order: Number.isFinite(p.order) ? p.order : idx,
+            parts,
+            createdAt: typeof p.createdAt === 'string' ? p.createdAt : new Date().toISOString(),
+            updatedAt: typeof p.updatedAt === 'string' ? p.updatedAt : new Date().toISOString()
+          });
+        });
+
+        normalizeAllZoneOrders(cleanTabs, cleanPrompts);
+
+        const activeTabId = raw.settings && seenTabIds.has(raw.settings.activeTabId)
+          ? raw.settings.activeTabId
+          : fallbackTabId;
+
+        return {
+          schemaVersion: SCHEMA_VERSION,
+          revision: Number.isInteger(raw.revision) && raw.revision > 0 ? raw.revision : 1,
+          meta: {
+            dirty: Boolean(raw.meta && raw.meta.dirty),
+            lastExportedAt: raw.meta && typeof raw.meta.lastExportedAt === 'string' ? raw.meta.lastExportedAt : null,
+            lastModifiedAt: raw.meta && typeof raw.meta.lastModifiedAt === 'string' ? raw.meta.lastModifiedAt : null
+          },
+          settings: {
+            theme: raw.settings && raw.settings.theme === 'dark' ? 'dark' : 'light',
+            activeTabId
+          },
+          tabs: cleanTabs,
+          prompts: cleanPrompts
+        };
+      }
+
+      /* ================================
+         Storage Adapter (Siap disambung ke api.php nanti)
+      ================================ */
+      const StorageAdapter = {
+        mode: 'local',
+        migratedFromV1: false,
+
+        load() {
+          try {
+            const rawV2 = localStorage.getItem(STORAGE_KEY_V2);
+            if (rawV2) {
+              const parsed = JSON.parse(rawV2);
+              return normalizeState(parsed) || createDefaultState();
+            }
+            const rawV1 = localStorage.getItem(STORAGE_KEY_V1);
+            if (rawV1) {
+              const parsedV1 = JSON.parse(rawV1);
+              const migrated = normalizeState(parsedV1);
+              if (migrated) {
+                migrated.schemaVersion = SCHEMA_VERSION;
+                migrated.revision = 1;
+                this.migratedFromV1 = true;
+                this.save(migrated);
+                return migrated;
+              }
+            }
+            return createDefaultState();
+          } catch (e) {
+            showStorageError('Browser gagal membaca localStorage. Pastikan penyimpanan lokal tidak diblokir dan rutin lakukan Export JSON.');
+            return createDefaultState();
+          }
+        },
+
+        save(nextState) {
+          try {
+            localStorage.setItem(STORAGE_KEY_V2, JSON.stringify(nextState));
+            showStorageError('');
+            return true;
+          } catch (e) {
+            showStorageError('Gagal menyimpan ke localStorage (kapasitas penuh atau diblokir). Segera klik Export JSON untuk mengamankan datamu.');
+            return false;
+          }
+        }
+      };
+
+      /* ================================
+         Runtime State
+      ================================ */
+      let state = StorageAdapter.load();
+      let searchQuery = '';
+      let searchScope = 'current';
+      let reorderMode = false;
+      let newlyAddedPromptId = null;
+
+      const lastCopiedByPrompt = new Map();
+      const copyFeedbackTimers = new Map();
+
+      let openMenuPromptId = null;
+      let openMenuAnchorEl = null;
+      let viewingPromptId = null;
+
+      let draggingPromptId = null;
+      let draggingZoneKey = null;
+
+      let promptModalState = {
+        mode: 'create',
+        editingId: null,
+        parts: [],
+        initialSnapshot: ''
+      };
+      let newTabColor = COLOR_PALETTE[0].hex;
+      let deleteTabTargetId = null;
+      let duplicateTargetId = null;
+      let pendingImportPayload = null;
+      let confirmCallback = null;
+      let toastTimer = null;
+
+      /* ================================
+         UTF-8 Base64 & Canonical Payload
+      ================================ */
+      function utf8ToBase64(str) {
+        const bytes = new TextEncoder().encode(str);
+        let binary = '';
+        const chunkSize = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunkSize) {
+          binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+        }
+        return btoa(binary);
+      }
+
+      function base64ToUtf8(b64) {
+        const clean = String(b64 || '').replace(/\s+/g, '');
+        const binary = atob(clean);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        return new TextDecoder('utf-8').decode(bytes);
+      }
+
+      function formatShortSha(sha) {
+        return sha ? String(sha).slice(0, 7) : '—';
+      }
+
+      function buildCanonicalPayload(sourceState = state, exportedAt = new Date().toISOString()) {
+        const tabs = sourceState.tabs
+          .slice()
+          .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+          .map((t, idx) => ({
+            id: t.id,
+            name: t.name,
+            color: sanitizeColor(t.color),
+            order: idx,
+            createdAt: t.createdAt
+          }));
+        const tabOrderMap = new Map(tabs.map((t, i) => [t.id, i]));
+        const prompts = sourceState.prompts
+          .slice()
+          .sort((a, b) => {
+            const ta = tabOrderMap.has(a.tabId) ? tabOrderMap.get(a.tabId) : 9999;
+            const tb = tabOrderMap.has(b.tabId) ? tabOrderMap.get(b.tabId) : 9999;
+            if (ta !== tb) return ta - tb;
+            if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
+            return (a.order ?? 0) - (b.order ?? 0);
+          })
+          .map(p => ({
+            id: p.id,
+            tabId: p.tabId,
+            title: p.title,
+            note: p.note,
+            pinned: Boolean(p.pinned),
+            order: p.order ?? 0,
+            parts: p.parts.map(pt => ({ id: pt.id, label: pt.label, content: pt.content })),
+            createdAt: p.createdAt,
+            updatedAt: p.updatedAt
+          }));
+        return {
+          schemaVersion: SCHEMA_VERSION,
+          revision: sourceState.revision || 1,
+          exportedAt,
+          tabs,
+          prompts
+        };
+      }
+
+      function dataContentSignature(src) {
+        const canonical = buildCanonicalPayload(src, '');
+        return JSON.stringify({
+          tabs: canonical.tabs.map(t => ({ id: t.id, name: t.name, color: t.color, order: t.order })),
+          prompts: canonical.prompts.map(p => ({
+            id: p.id,
+            tabId: p.tabId,
+            title: p.title,
+            note: p.note,
+            pinned: p.pinned,
+            order: p.order,
+            parts: p.parts
+          }))
+        });
+      }
+
+      /* ================================
+         GitHub Config & Sync State
+      ================================ */
+      function createDefaultGhConfig() {
+        return {
+          enabled: false,
+          owner: '',
+          repo: '',
+          branch: 'main',
+          path: 'prompts.json',
+          token: '',
+          autoSync: true,
+          lastSha: null,
+          lastSyncedAt: null,
+          lastSyncedRevision: null,
+          pendingSync: false
+        };
+      }
+
+      function loadGhConfig() {
+        try {
+          const raw = localStorage.getItem(GH_CONFIG_KEY);
+          if (!raw) return createDefaultGhConfig();
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') return createDefaultGhConfig();
+          return {
+            ...createDefaultGhConfig(),
+            enabled: Boolean(parsed.enabled),
+            owner: typeof parsed.owner === 'string' ? parsed.owner.trim() : '',
+            repo: typeof parsed.repo === 'string' ? parsed.repo.trim() : '',
+            branch: typeof parsed.branch === 'string' && parsed.branch.trim() ? parsed.branch.trim() : 'main',
+            path: typeof parsed.path === 'string' && parsed.path.trim() ? parsed.path.trim().replace(/^\/+/, '') : 'prompts.json',
+            token: typeof parsed.token === 'string' ? parsed.token.trim() : '',
+            autoSync: parsed.autoSync !== false,
+            lastSha: typeof parsed.lastSha === 'string' ? parsed.lastSha : null,
+            lastSyncedAt: typeof parsed.lastSyncedAt === 'string' ? parsed.lastSyncedAt : null,
+            lastSyncedRevision: Number.isInteger(parsed.lastSyncedRevision) ? parsed.lastSyncedRevision : null,
+            pendingSync: Boolean(parsed.pendingSync)
+          };
+        } catch (e) {
+          return createDefaultGhConfig();
+        }
+      }
+
+      function saveGhConfig() {
+        try {
+          localStorage.setItem(GH_CONFIG_KEY, JSON.stringify(ghConfig));
+        } catch (e) {
+          // Non-fatal: storageBanner already handles quota errors on data save
+        }
+      }
+
+      function isGhConfigured(cfg = ghConfig) {
+        return Boolean(cfg && cfg.enabled && cfg.owner && cfg.repo && cfg.branch && cfg.path && cfg.token);
+      }
+
+      let ghConfig = loadGhConfig();
+      let ghStatus = {
+        phase: isGhConfigured() ? (ghConfig.pendingSync ? 'pending' : 'synced') : 'local', // local | syncing | synced | pending | conflict | error | offline
+        message: '',
+        lastCheckAt: 0
+      };
+      let isSyncing = false;
+      let syncPushTimer = null;
+      let localMutationSeq = 0;
+      let conflictRemote = null;
+
+      function markPendingSyncAndSchedule(delayMs = 900) {
+        localMutationSeq++;
+        if (!isGhConfigured()) return;
+        ghConfig.pendingSync = true;
+        saveGhConfig();
+        if (ghStatus.phase !== 'conflict') {
+          ghStatus.phase = navigator.onLine === false ? 'offline' : 'pending';
+          ghStatus.message = '';
+        }
+        renderFooterStatus();
+        if (ghConfig.autoSync && ghStatus.phase !== 'conflict') {
+          scheduleAutoPush(delayMs);
+        }
+      }
+
+      function scheduleAutoPush(delayMs = 900) {
+        if (syncPushTimer) {
+          clearTimeout(syncPushTimer);
+          syncPushTimer = null;
+        }
+        if (!isGhConfigured() || !ghConfig.autoSync || ghStatus.phase === 'conflict') return;
+        syncPushTimer = setTimeout(() => {
+          syncPushTimer = null;
+          if (!isGhConfigured() || !ghConfig.pendingSync || ghStatus.phase === 'conflict') return;
+          if (navigator.onLine === false) {
+            ghStatus.phase = 'offline';
+            ghStatus.message = 'Offline — menunggu koneksi';
+            renderFooterStatus();
+            return;
+          }
+          GitHubSync.push({ silent: true });
+        }, delayMs);
+      }
+
+      function persistState(mutateData = false) {
+        if (mutateData) {
+          state.revision = (state.revision || 1) + 1;
+          state.meta.dirty = true;
+          state.meta.lastModifiedAt = new Date().toISOString();
+        }
+        StorageAdapter.save(state);
+        if (mutateData) {
+          markPendingSyncAndSchedule();
+        }
+      }
+
+      /* ================================
+         Clipboard (file:// safe)
+      ================================ */
+      function legacyCopy(text) {
+        const sx = window.scrollX || document.documentElement.scrollLeft || 0;
+        const sy = window.scrollY || document.documentElement.scrollTop || 0;
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.left = '-9999px';
+        ta.style.opacity = '0';
+        ta.style.pointerEvents = 'none';
+        document.body.appendChild(ta);
+        let ok = false;
+        try {
+          try { ta.focus({ preventScroll: true }); } catch (_) { ta.focus(); }
+          ta.select();
+          ta.setSelectionRange(0, ta.value.length);
+          ok = document.execCommand('copy');
+        } catch (e) {
+          ok = false;
+        } finally {
+          document.body.removeChild(ta);
+          window.scrollTo(sx, sy);
+        }
+        return ok;
+      }
+
+      async function copyText(text) {
+        if (window.isSecureContext && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          try {
+            await navigator.clipboard.writeText(text);
+            return true;
+          } catch (_) {
+            return legacyCopy(text);
+          }
+        }
+        return legacyCopy(text);
+      }
+
+      function openManualCopy(text, label) {
+        document.getElementById('manualCopyTitle').textContent = label ? `Salin Manual — ${label}` : 'Salin Manual';
+        const ta = document.getElementById('manualCopyTextarea');
+        ta.value = text;
+        openModal('manualCopyModal');
+        setTimeout(() => { ta.focus(); ta.select(); }, 40);
+      }
+
+      /* ================================
+         Toast & Dialog Helpers
+      ================================ */
+      function clearToast() {
+        if (toastTimer) {
+          clearTimeout(toastTimer);
+          toastTimer = null;
+        }
+        document.getElementById('toastRegion').innerHTML = '';
+      }
+
+      function showToast(message, type = 'default', undoAction = null) {
+        clearToast();
+        const region = document.getElementById('toastRegion');
+        const el = document.createElement('div');
+        el.className = 'toast' + (type === 'success' ? ' is-success' : type === 'error' ? ' is-error' : '');
+
+        const span = document.createElement('span');
+        span.textContent = message;
+        el.appendChild(span);
+
+        if (typeof undoAction === 'function') {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'toast-undo';
+          btn.textContent = 'Urungkan';
+          btn.addEventListener('click', () => {
+            clearToast();
+            undoAction();
+          });
+          el.appendChild(btn);
+        }
+
+        region.appendChild(el);
+        toastTimer = setTimeout(clearToast, undoAction ? 8000 : 2400);
+      }
+
+      function openModal(id) {
+        closeActionMenu();
+        document.getElementById(id).classList.add('is-open');
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.remove('is-open');
+      }
+
+      function openConfirm({ title, message, okText = 'Lanjutkan', danger = true, onConfirm }) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        const okBtn = document.getElementById('confirmOkBtn');
+        okBtn.textContent = okText;
+        okBtn.className = danger ? 'btn btn-sm btn-danger' : 'btn btn-sm btn-primary';
+        confirmCallback = onConfirm;
+        openModal('confirmModal');
+      }
+
+      function closeConfirm() {
+        confirmCallback = null;
+        closeModal('confirmModal');
+      }
+
+      /* ================================
+         Data Query & Order Helpers
+      ================================ */
+      function getTabById(tabId) {
+        return state.tabs.find(t => t.id === tabId) || state.tabs[0];
+      }
+
+      function getTabPromptCount(tabId) {
+        return state.prompts.filter(p => p.tabId === tabId).length;
+      }
+
+      function getZonePrompts(tabId, isPinned) {
+        return state.prompts
+          .filter(p => p.tabId === tabId && Boolean(p.pinned) === Boolean(isPinned))
+          .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+      }
+
+      function normalizeZone(tabId, isPinned) {
+        const zone = getZonePrompts(tabId, isPinned);
+        zone.forEach((p, idx) => { p.order = idx; });
+      }
+
+      function getPartLabel(part, idx, total) {
+        if (total === 1) return part.label.trim() || 'Prompt';
+        return part.label.trim() || `Bagian ${idx + 1}`;
+      }
+
+      function canManualReorder() {
+        return searchScope === 'current' && searchQuery.trim() === '';
+      }
+
+      function promptMatchesQuery(prompt, qLower) {
+        if (!qLower) return true;
+        if (prompt.title.toLowerCase().includes(qLower)) return true;
+        if (prompt.note && prompt.note.toLowerCase().includes(qLower)) return true;
+        return prompt.parts.some(pt =>
+          (pt.label && pt.label.toLowerCase().includes(qLower)) ||
+          pt.content.toLowerCase().includes(qLower)
+        );
+      }
+
+      function populateTabSelect(selectEl, selectedTabId, excludeTabId = null) {
+        selectEl.innerHTML = '';
+        state.tabs.forEach(tab => {
+          if (excludeTabId && tab.id === excludeTabId) return;
+          const opt = document.createElement('option');
+          opt.value = tab.id;
+          opt.textContent = tab.name;
+          if (tab.id === selectedTabId) opt.selected = true;
+          selectEl.appendChild(opt);
+        });
+      }
+
+      function movePromptStep(promptId, delta) {
+        const prompt = state.prompts.find(p => p.id === promptId);
+        if (!prompt) return;
+        const zone = getZonePrompts(prompt.tabId, prompt.pinned);
+        const idx = zone.findIndex(p => p.id === promptId);
+        const targetIdx = idx + delta;
+        if (idx === -1 || targetIdx < 0 || targetIdx >= zone.length) return;
+        const tmp = zone[idx];
+        zone[idx] = zone[targetIdx];
+        zone[targetIdx] = tmp;
+        zone.forEach((p, i) => { p.order = i; });
+        persistState(true);
+        renderAll();
+      }
+
+      function reorderPromptDrop(dragId, targetId, position) {
+        const dragP = state.prompts.find(p => p.id === dragId);
+        const targetP = state.prompts.find(p => p.id === targetId);
+        if (!dragP || !targetP || dragP.id === targetP.id) return;
+        if (dragP.tabId !== targetP.tabId || Boolean(dragP.pinned) !== Boolean(targetP.pinned)) return;
+
+        const zone = getZonePrompts(dragP.tabId, dragP.pinned);
+        const dragIdx = zone.findIndex(p => p.id === dragId);
+        if (dragIdx === -1) return;
+        const [moved] = zone.splice(dragIdx, 1);
+
+        const targetIdx = zone.findIndex(p => p.id === targetId);
+        if (targetIdx === -1) return;
+        const insertIdx = position === 'after' ? targetIdx + 1 : targetIdx;
+        zone.splice(insertIdx, 0, moved);
+        zone.forEach((p, i) => { p.order = i; });
+
+        persistState(true);
+        renderAll();
+      }
+
+      function togglePin(promptId) {
+        const prompt = state.prompts.find(p => p.id === promptId);
+        if (!prompt) return;
+        const oldPinned = Boolean(prompt.pinned);
+        const nextPinned = !oldPinned;
+        prompt.pinned = nextPinned;
+        prompt.order = -1;
+        normalizeZone(prompt.tabId, oldPinned);
+        normalizeZone(prompt.tabId, nextPinned);
+        persistState(true);
+        renderAll();
+        showToast(nextPinned ? 'Disematkan ke atas.' : 'Pin dilepas.');
+      }
+
+      /* ================================
+         Theme & Renderers
+      ================================ */
+      function applyTheme() {
+        const isDark = state.settings.theme === 'dark';
+        document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+        const metaTheme = document.getElementById('metaThemeColor');
+        if (metaTheme) metaTheme.setAttribute('content', isDark ? '#14171D' : '#FFFFFF');
+        const btn = document.getElementById('btnThemeToggle');
+        if (isDark) {
+          btn.setAttribute('aria-label', 'Ganti ke Mode Terang');
+          btn.innerHTML = `${ICONS.sun}<span class="only-desktop">Mode Terang</span><span class="only-mobile">Terang</span>`;
+        } else {
+          btn.setAttribute('aria-label', 'Ganti ke Mode Gelap');
+          btn.innerHTML = `${ICONS.moon}<span class="only-desktop">Mode Gelap</span><span class="only-mobile">Gelap</span>`;
+        }
+      }
+
+      function renderTabs() {
+        const container = document.getElementById('tabsScroll');
+        container.innerHTML = '';
+
+        state.tabs.forEach(tab => {
+          const isActive = tab.id === state.settings.activeTabId && searchScope === 'current';
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.role = 'tab';
+          btn.className = 'tab-btn' + (isActive ? ' is-active' : '');
+          btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+          btn.style.setProperty('--tab-accent', sanitizeColor(tab.color));
+          btn.dataset.tabId = tab.id;
+
+          const dot = document.createElement('span');
+          dot.className = 'tab-dot';
+          const nameSpan = document.createElement('span');
+          nameSpan.textContent = tab.name;
+          const countSpan = document.createElement('span');
+          countSpan.className = 'tab-count';
+          countSpan.textContent = String(getTabPromptCount(tab.id));
+
+          btn.appendChild(dot);
+          btn.appendChild(nameSpan);
+          btn.appendChild(countSpan);
+
+          btn.addEventListener('click', () => {
+            closeActionMenu();
+            state.settings.activeTabId = tab.id;
+            if (searchScope === 'all') searchScope = 'current';
+            persistState(false);
+            renderAll();
+            btn.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+          });
+
+          container.appendChild(btn);
+        });
+      }
+
+      function renderFooterStatus() {
+        const wrap = document.getElementById('backupStatus');
+        const txt = document.getElementById('backupStatusText');
+        const pip = document.getElementById('exportDirtyDot');
+        const syncPip = document.getElementById('syncBtnPip');
+
+        if (isGhConfigured()) {
+          pip.classList.toggle('is-visible', Boolean(state.meta.dirty && ghStatus.phase === 'local'));
+          syncPip.className = 'sync-pip is-visible';
+          if (ghStatus.phase === 'syncing') {
+            wrap.className = 'backup-status is-syncing';
+            txt.textContent = 'Menyinkronkan ke GitHub...';
+            syncPip.classList.add('is-syncing');
+          } else if (ghStatus.phase === 'conflict') {
+            wrap.className = 'backup-status is-dirty';
+            txt.textContent = 'Konflik versi GitHub — ketuk Sync untuk memilih';
+            syncPip.classList.add('is-warn');
+          } else if (ghStatus.phase === 'error') {
+            wrap.className = 'backup-status is-error';
+            txt.textContent = ghStatus.message || 'Gagal sinkron ke GitHub';
+            syncPip.classList.add('is-err');
+          } else if (ghStatus.phase === 'offline') {
+            wrap.className = 'backup-status is-dirty';
+            txt.textContent = ghConfig.pendingSync
+              ? 'Offline · perubahan menunggu sinkron'
+              : 'Offline · memakai cache lokal';
+            syncPip.classList.add('is-warn');
+          } else if (ghConfig.pendingSync || ghStatus.phase === 'pending') {
+            wrap.className = 'backup-status is-dirty';
+            txt.textContent = ghConfig.lastSyncedAt
+              ? `Belum tersinkron · terakhir ${formatDateShort(ghConfig.lastSyncedAt)}`
+              : 'Belum tersinkron ke GitHub';
+            syncPip.classList.add('is-warn');
+          } else if (ghConfig.lastSyncedAt) {
+            wrap.className = 'backup-status is-clean';
+            txt.textContent = `Tersinkron · ${formatDateShort(ghConfig.lastSyncedAt)}`;
+            syncPip.classList.add('is-ok');
+          } else {
+            wrap.className = 'backup-status';
+            txt.textContent = 'GitHub terhubung';
+            syncPip.classList.add('is-ok');
+          }
+          renderSyncModalStatus();
+          return;
+        }
+
+        syncPip.className = 'sync-pip';
+        if (state.meta.dirty) {
+          wrap.className = 'backup-status is-dirty';
+          txt.textContent = state.meta.lastExportedAt
+            ? `Perubahan belum di-backup · terakhir ${formatDateShort(state.meta.lastExportedAt)}`
+            : 'Perubahan belum di-backup';
+          pip.classList.add('is-visible');
+        } else if (state.meta.lastExportedAt) {
+          wrap.className = 'backup-status is-clean';
+          txt.textContent = `Ter-backup · ${formatDateShort(state.meta.lastExportedAt)}`;
+          pip.classList.remove('is-visible');
+        } else {
+          wrap.className = 'backup-status';
+          txt.textContent = 'Lokal · skema v2';
+          pip.classList.remove('is-visible');
+        }
+        renderSyncModalStatus();
+      }
+
+      function clearDropIndicators() {
+        document.querySelectorAll('.prompt-row.drop-before, .prompt-row.drop-after').forEach(el => {
+          el.classList.remove('drop-before', 'drop-after');
+        });
+      }
+
+      function createPromptRow(prompt, zoneIdx, zoneLen, allowDrag) {
+        const isMulti = prompt.parts.length > 1;
+        const zoneKey = `${prompt.tabId}:${prompt.pinned ? 'p' : 'n'}`;
+        const lastCopied = lastCopiedByPrompt.get(prompt.id) || null;
+        const isReorderingThis = reorderMode && allowDrag;
+
+        const row = document.createElement('div');
+        row.className = 'prompt-row'
+          + (isMulti ? ' is-multi' : ' is-single')
+          + (isReorderingThis ? ' is-reordering' : '')
+          + (newlyAddedPromptId === prompt.id ? ' is-new' : '');
+        row.dataset.promptId = prompt.id;
+        row.dataset.zoneKey = zoneKey;
+
+        const main = document.createElement('div');
+        main.className = 'row-main';
+
+        /* Drag handle (desktop) */
+        const handle = document.createElement('span');
+        handle.className = 'drag-handle' + (allowDrag ? '' : ' is-disabled');
+        handle.innerHTML = ICONS.grip;
+        handle.title = allowDrag ? 'Tarik untuk mengurutkan' : 'Nonaktif saat mencari / tab gabungan';
+
+        if (allowDrag) {
+          const enableDrag = () => { row.setAttribute('draggable', 'true'); };
+          const disableDrag = () => {
+            if (draggingPromptId !== prompt.id) row.removeAttribute('draggable');
+          };
+          handle.addEventListener('mousedown', enableDrag);
+          handle.addEventListener('pointerdown', enableDrag);
+          handle.addEventListener('mouseup', disableDrag);
+          handle.addEventListener('pointerup', disableDrag);
+
+          row.addEventListener('dragstart', e => {
+            if (row.getAttribute('draggable') !== 'true') {
+              e.preventDefault();
+              return;
+            }
+            closeActionMenu();
+            draggingPromptId = prompt.id;
+            draggingZoneKey = zoneKey;
+            row.classList.add('is-dragging');
+            e.dataTransfer.effectAllowed = 'move';
+            try { e.dataTransfer.setData('text/plain', prompt.id); } catch (_) {}
+          });
+
+          row.addEventListener('dragend', () => {
+            draggingPromptId = null;
+            draggingZoneKey = null;
+            row.classList.remove('is-dragging');
+            row.removeAttribute('draggable');
+            clearDropIndicators();
+          });
+
+          row.addEventListener('dragover', e => {
+            if (!draggingPromptId || draggingPromptId === prompt.id || draggingZoneKey !== zoneKey) return;
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            clearDropIndicators();
+            const rect = row.getBoundingClientRect();
+            const isAfter = (e.clientY - rect.top) > rect.height / 2;
+            row.classList.add(isAfter ? 'drop-after' : 'drop-before');
+          });
+
+          row.addEventListener('dragleave', e => {
+            if (!row.contains(e.relatedTarget)) {
+              row.classList.remove('drop-before', 'drop-after');
+            }
+          });
+
+          row.addEventListener('drop', e => {
+            if (!draggingPromptId || draggingPromptId === prompt.id || draggingZoneKey !== zoneKey) return;
+            e.preventDefault();
+            const rect = row.getBoundingClientRect();
+            const position = (e.clientY - rect.top) > rect.height / 2 ? 'after' : 'before';
+            const srcId = draggingPromptId;
+            draggingPromptId = null;
+            draggingZoneKey = null;
+            clearDropIndicators();
+            reorderPromptDrop(srcId, prompt.id, position);
+          });
+        }
+
+        main.appendChild(handle);
+
+        /* Title & optional 1-line note */
+        const content = document.createElement('div');
+        content.className = 'row-content';
+
+        const titleLine = document.createElement('div');
+        titleLine.className = 'row-title-line';
+
+        if (prompt.pinned) {
+          const pinIcon = document.createElement('span');
+          pinIcon.className = 'pin-mark';
+          pinIcon.title = 'Disematkan';
+          pinIcon.innerHTML = ICONS.pinSmall;
+          titleLine.appendChild(pinIcon);
+        }
+
+        const titleBtn = document.createElement('button');
+        titleBtn.type = 'button';
+        titleBtn.className = 'row-title-btn';
+        titleBtn.textContent = prompt.title;
+        titleBtn.title = 'Klik untuk melihat isi lengkap';
+        titleBtn.addEventListener('click', () => openViewModal(prompt.id));
+        titleLine.appendChild(titleBtn);
+
+        if (searchScope === 'all') {
+          const tab = getTabById(prompt.tabId);
+          const tabBtn = document.createElement('button');
+          tabBtn.type = 'button';
+          tabBtn.className = 'row-tab-origin';
+          tabBtn.innerHTML = `<span class="tab-dot" style="background:${escapeHtml(sanitizeColor(tab.color))};width:6px;height:6px;"></span><span>${escapeHtml(tab.name)}</span>`;
+          tabBtn.title = `Buka tab ${tab.name}`;
+          tabBtn.addEventListener('click', () => {
+            state.settings.activeTabId = tab.id;
+            searchScope = 'current';
+            persistState(false);
+            renderAll();
+          });
+          titleLine.appendChild(tabBtn);
+        }
+
+        content.appendChild(titleLine);
+
+        if (prompt.note && prompt.note.trim()) {
+          const noteEl = document.createElement('p');
+          noteEl.className = 'row-note';
+          noteEl.textContent = prompt.note.trim().split('\n')[0];
+          content.appendChild(noteEl);
+        }
+
+        main.appendChild(content);
+
+        /* Right-aligned actions: ⋯ left of Copy (or ↑ ↓ in Reorder Mode) */
+        const actions = document.createElement('div');
+        actions.className = 'row-actions';
+
+        if (isReorderingThis) {
+          const rWrap = document.createElement('div');
+          rWrap.className = 'reorder-controls';
+
+          const upBtn = document.createElement('button');
+          upBtn.type = 'button';
+          upBtn.className = 'btn btn-sm';
+          upBtn.disabled = zoneIdx === 0;
+          upBtn.title = 'Geser ke atas';
+          upBtn.setAttribute('aria-label', 'Geser ke atas');
+          upBtn.innerHTML = `${ICONS.up}<span class="only-desktop">Naik</span>`;
+          upBtn.addEventListener('click', () => movePromptStep(prompt.id, -1));
+
+          const downBtn = document.createElement('button');
+          downBtn.type = 'button';
+          downBtn.className = 'btn btn-sm';
+          downBtn.disabled = zoneIdx >= zoneLen - 1;
+          downBtn.title = 'Geser ke bawah';
+          downBtn.setAttribute('aria-label', 'Geser ke bawah');
+          downBtn.innerHTML = `${ICONS.down}<span class="only-desktop">Turun</span>`;
+          downBtn.addEventListener('click', () => movePromptStep(prompt.id, 1));
+
+          rWrap.appendChild(upBtn);
+          rWrap.appendChild(downBtn);
+          actions.appendChild(rWrap);
+        } else {
+          const moreBtn = document.createElement('button');
+          moreBtn.type = 'button';
+          moreBtn.className = 'btn-more' + (openMenuPromptId === prompt.id ? ' is-open' : '');
+          moreBtn.title = 'Menu lainnya';
+          moreBtn.setAttribute('aria-label', `Menu untuk ${prompt.title}`);
+          moreBtn.setAttribute('aria-haspopup', 'menu');
+          moreBtn.setAttribute('aria-expanded', openMenuPromptId === prompt.id ? 'true' : 'false');
+          moreBtn.innerHTML = ICONS.more;
+          moreBtn.addEventListener('click', e => {
+            e.stopPropagation();
+            if (openMenuPromptId === prompt.id) {
+              closeActionMenu();
+            } else {
+              openActionMenu(prompt.id, moreBtn, allowDrag, zoneIdx, zoneLen);
+            }
+          });
+          actions.appendChild(moreBtn);
+
+          if (!isMulti) {
+            const copyBtn = document.createElement('button');
+            copyBtn.type = 'button';
+            copyBtn.className = 'btn btn-primary btn-copy-main';
+            copyBtn.innerHTML = `${ICONS.copy}<span>Salin</span>`;
+            copyBtn.addEventListener('click', () => handleCopy(prompt, prompt.parts[0], 0, copyBtn, `row:${prompt.id}`));
+            actions.appendChild(copyBtn);
+          }
+        }
+
+        main.appendChild(actions);
+        row.appendChild(main);
+
+        /* Multi-part compact copy strip (no preview) */
+        if (isMulti && !isReorderingThis) {
+          const strip = document.createElement('div');
+          strip.className = 'row-parts-strip';
+          prompt.parts.forEach((part, idx) => {
+            const lbl = getPartLabel(part, idx, prompt.parts.length);
+            const isLast = lastCopied && lastCopied.partId === part.id;
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'btn btn-copy-part' + (isLast ? ' is-last' : '');
+            b.dataset.partId = part.id;
+            b.innerHTML = `${isLast ? ICONS.check : ICONS.copy}<span>${escapeHtml(lbl)}</span>`;
+            b.addEventListener('click', () => handleCopy(prompt, part, idx, b, `row:${prompt.id}:${part.id}`));
+            strip.appendChild(b);
+          });
+
+          if (lastCopied) {
+            const lc = document.createElement('span');
+            lc.className = 'last-copied-inline';
+            lc.dataset.role = 'last-copied';
+            lc.textContent = `Terakhir: ${lastCopied.label} · ${lastCopied.timeStr}`;
+            strip.appendChild(lc);
+          }
+
+          row.appendChild(strip);
+        }
+
+        return row;
+      }
+
+      async function handleCopy(prompt, part, idx, btnEl, timerKey) {
+        const isMulti = prompt.parts.length > 1;
+        const lbl = getPartLabel(part, idx, prompt.parts.length);
+        const ok = await copyText(part.content);
+        if (!ok) {
+          openManualCopy(part.content, isMulti ? `${prompt.title} — ${lbl}` : prompt.title);
+          return;
+        }
+
+        const timeStr = formatTimeOnly(new Date());
+        lastCopiedByPrompt.set(prompt.id, { partId: part.id, label: lbl, timeStr });
+
+        if (copyFeedbackTimers.has(timerKey)) {
+          clearTimeout(copyFeedbackTimers.get(timerKey));
+        }
+
+        const restoreHtml = isMulti && timerKey.startsWith('row:')
+          ? `${ICONS.check}<span>${escapeHtml(lbl)}</span>`
+          : (timerKey.startsWith('view:') && isMulti
+            ? `${ICONS.copy}<span>Salin</span>`
+            : `${ICONS.copy}<span>${timerKey === 'view:single' ? 'Salin Prompt' : 'Salin'}</span>`);
+
+        btnEl.classList.add('is-copied');
+        btnEl.innerHTML = `${ICONS.check}<span>Tersalin</span>`;
+
+        if (isMulti && timerKey.startsWith('row:')) {
+          const row = btnEl.closest('.prompt-row');
+          if (row) {
+            row.querySelectorAll('.row-parts-strip .btn-copy-part').forEach(b => {
+              const matched = b.dataset.partId === part.id;
+              b.classList.toggle('is-last', matched);
+              if (b !== btnEl) {
+                const pIdx = prompt.parts.findIndex(pt => pt.id === b.dataset.partId);
+                const pLbl = pIdx >= 0 ? getPartLabel(prompt.parts[pIdx], pIdx, prompt.parts.length) : '';
+                b.innerHTML = `${matched ? ICONS.check : ICONS.copy}<span>${escapeHtml(pLbl)}</span>`;
+              }
+            });
+            const strip = row.querySelector('.row-parts-strip');
+            if (strip) {
+              let lc = strip.querySelector('[data-role="last-copied"]');
+              if (!lc) {
+                lc = document.createElement('span');
+                lc.className = 'last-copied-inline';
+                lc.dataset.role = 'last-copied';
+                strip.appendChild(lc);
+              }
+              lc.textContent = `Terakhir: ${lbl} · ${timeStr}`;
+            }
+          }
+        }
+
+        const tid = setTimeout(() => {
+          copyFeedbackTimers.delete(timerKey);
+          if (!document.body.contains(btnEl)) return;
+          btnEl.classList.remove('is-copied');
+          btnEl.innerHTML = restoreHtml;
+        }, 1600);
+        copyFeedbackTimers.set(timerKey, tid);
+      }
+
+      function renderPrompts() {
+        const host = document.getElementById('promptList');
+        const meta = document.getElementById('workspaceMeta');
+        const reorderBtn = document.getElementById('btnReorderMode');
+        const reorderLabel = document.getElementById('reorderBtnLabel');
+
+        const activeTab = getTabById(state.settings.activeTabId);
+        const qLower = searchQuery.trim().toLowerCase();
+        const allowDrag = canManualReorder();
+
+        if (!allowDrag && reorderMode) {
+          reorderMode = false;
+        }
+
+        document.getElementById('scopeCurrent').classList.toggle('is-active', searchScope === 'current');
+        document.getElementById('scopeAll').classList.toggle('is-active', searchScope === 'all');
+
+        reorderBtn.disabled = !allowDrag || getTabPromptCount(activeTab.id) < 2;
+        reorderBtn.classList.toggle('is-active', reorderMode);
+        if (reorderMode) {
+          reorderLabel.textContent = 'Selesai';
+        } else {
+          reorderLabel.innerHTML = '<span class="only-desktop">Urutkan</span><span class="only-mobile">Urut</span>';
+        }
+
+        /* Meta bar */
+        meta.innerHTML = '';
+        const metaLeft = document.createElement('div');
+        metaLeft.className = 'meta-left';
+
+        const countPool = searchScope === 'all'
+          ? state.prompts
+          : state.prompts.filter(p => p.tabId === activeTab.id);
+
+        if (searchScope === 'all') {
+          metaLeft.textContent = `Semua tab · ${countPool.length} prompt`;
+        } else {
+          metaLeft.innerHTML = `<span class="tab-dot" style="background:${escapeHtml(sanitizeColor(activeTab.color))}"></span><span>${escapeHtml(activeTab.name)} · ${countPool.length} prompt</span>`;
+        }
+        meta.appendChild(metaLeft);
+
+        const metaRight = document.createElement('span');
+        if (reorderMode) {
+          metaRight.className = 'reorder-hint';
+          metaRight.innerHTML = '<span class="only-desktop">Mode urut aktif — klik Selesai jika pas</span><span class="only-mobile">Ketuk Selesai jika pas</span>';
+        } else if (qLower) {
+          const matchCount = countPool.filter(p => promptMatchesQuery(p, qLower)).length;
+          metaRight.textContent = `${matchCount} cocok`;
+        } else if (allowDrag && countPool.length > 1) {
+          metaRight.innerHTML = '<span class="only-desktop">Tarik ⋮⋮ untuk mengurutkan</span><span class="only-mobile">Ketuk Urut untuk menggeser</span>';
+        }
+        meta.appendChild(metaRight);
+
+        /* Render list */
+        host.innerHTML = '';
+
+        let pinnedList = [];
+        let normalList = [];
+
+        if (searchScope === 'all') {
+          const allFiltered = state.prompts.filter(p => promptMatchesQuery(p, qLower));
+          pinnedList = allFiltered.filter(p => p.pinned);
+          normalList = allFiltered.filter(p => !p.pinned);
+        } else {
+          pinnedList = getZonePrompts(activeTab.id, true).filter(p => promptMatchesQuery(p, qLower));
+          normalList = getZonePrompts(activeTab.id, false).filter(p => promptMatchesQuery(p, qLower));
+        }
+
+        if (pinnedList.length === 0 && normalList.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          if (qLower) {
+            const otherMatches = searchScope === 'current'
+              ? state.prompts.filter(p => p.tabId !== activeTab.id && promptMatchesQuery(p, qLower)).length
+              : 0;
+            empty.innerHTML = `
+              <h2>Tidak ada hasil</h2>
+              <p>${otherMatches > 0
+                ? `"${escapeHtml(searchQuery.trim())}" tidak ada di tab ${escapeHtml(activeTab.name)}, tapi ditemukan ${otherMatches} di tab lain.`
+                : 'Coba kata kunci lain atau bersihkan pencarian.'}</p>
+              <div class="empty-actions"></div>
+            `;
+            const act = empty.querySelector('.empty-actions');
+            if (otherMatches > 0) {
+              const b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'btn btn-sm btn-primary';
+              b.textContent = `Cari di Semua (${otherMatches})`;
+              b.addEventListener('click', () => {
+                searchScope = 'all';
+                renderAll();
+              });
+              act.appendChild(b);
+            }
+            const clr = document.createElement('button');
+            clr.type = 'button';
+            clr.className = 'btn btn-sm';
+            clr.textContent = 'Bersihkan';
+            clr.addEventListener('click', () => {
+              searchQuery = '';
+              document.getElementById('searchInput').value = '';
+              document.getElementById('searchClear').classList.remove('is-visible');
+              renderAll();
+            });
+            act.appendChild(clr);
+          } else {
+            empty.innerHTML = `
+              <h2>${searchScope === 'all' ? 'Belum ada prompt' : `Tab "${escapeHtml(activeTab.name)}" kosong`}</h2>
+              <p>Tambahkan prompt pertamamu untuk menyalin sekali klik.</p>
+              <div class="empty-actions"></div>
+            `;
+            const act = empty.querySelector('.empty-actions');
+            const addP = document.createElement('button');
+            addP.type = 'button';
+            addP.className = 'btn btn-sm btn-primary';
+            addP.textContent = '+ Tambah Prompt';
+            addP.addEventListener('click', openCreatePromptModal);
+            const addT = document.createElement('button');
+            addT.type = 'button';
+            addT.className = 'btn btn-sm';
+            addT.textContent = '+ Tambah Tab';
+            addT.addEventListener('click', openAddTabModal);
+            act.appendChild(addP);
+            act.appendChild(addT);
+          }
+          host.appendChild(empty);
+          return;
+        }
+
+        const ledger = document.createElement('div');
+        ledger.className = 'prompt-ledger';
+
+        const showZoneHeaders = pinnedList.length > 0;
+
+        if (pinnedList.length > 0) {
+          const head = document.createElement('div');
+          head.className = 'ledger-section-head';
+          head.innerHTML = `${ICONS.pinSmall}<span>Disematkan</span>`;
+          ledger.appendChild(head);
+          pinnedList.forEach((p, i) => {
+            ledger.appendChild(createPromptRow(p, i, pinnedList.length, allowDrag));
+          });
+        }
+
+        if (normalList.length > 0) {
+          if (showZoneHeaders) {
+            const head = document.createElement('div');
+            head.className = 'ledger-section-head';
+            head.textContent = 'Lainnya';
+            ledger.appendChild(head);
+          }
+          normalList.forEach((p, i) => {
+            ledger.appendChild(createPromptRow(p, i, normalList.length, allowDrag));
+          });
+        }
+
+        host.appendChild(ledger);
+        if (newlyAddedPromptId) {
+          const idRef = newlyAddedPromptId;
+          setTimeout(() => {
+            if (newlyAddedPromptId === idRef) newlyAddedPromptId = null;
+          }, 1300);
+        }
+      }
+
+      function renderAll() {
+        applyTheme();
+        renderTabs();
+        renderPrompts();
+        renderFooterStatus();
+      }
+
+      /* ================================
+         Unified Action Menu (⋯)
+      ================================ */
+      function buildMenuItem({ icon, label, danger = false, disabled = false, onClick }) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.role = 'menuitem';
+        btn.className = 'menu-item' + (danger ? ' is-danger' : '');
+        btn.disabled = disabled;
+        btn.innerHTML = `${icon}<span>${escapeHtml(label)}</span>`;
+        btn.addEventListener('click', () => {
+          closeActionMenu();
+          onClick();
+        });
+        return btn;
+      }
+
+      function openActionMenu(promptId, anchorEl, allowDrag, zoneIdx, zoneLen) {
+        const prompt = state.prompts.find(p => p.id === promptId);
+        if (!prompt) return;
+
+        closeActionMenu();
+        openMenuPromptId = promptId;
+        openMenuAnchorEl = anchorEl;
+        anchorEl.classList.add('is-open');
+        anchorEl.setAttribute('aria-expanded', 'true');
+
+        document.getElementById('actionMenuHeader').textContent = prompt.title;
+        const list = document.getElementById('actionMenuList');
+        list.innerHTML = '';
+
+        list.appendChild(buildMenuItem({
+          icon: ICONS.eye,
+          label: 'Lihat isi lengkap',
+          onClick: () => openViewModal(prompt.id)
+        }));
+        list.appendChild(buildMenuItem({
+          icon: ICONS.edit,
+          label: 'Edit prompt',
+          onClick: () => openEditPromptModal(prompt.id)
+        }));
+        list.appendChild(buildMenuItem({
+          icon: ICONS.pin,
+          label: prompt.pinned ? 'Lepas pin' : 'Pin ke atas',
+          onClick: () => togglePin(prompt.id)
+        }));
+
+        const sep1 = document.createElement('div');
+        sep1.className = 'menu-sep';
+        list.appendChild(sep1);
+
+        list.appendChild(buildMenuItem({
+          icon: ICONS.duplicate,
+          label: 'Duplikat / salin ke tab lain',
+          onClick: () => openDuplicateModal(prompt.id)
+        }));
+        list.appendChild(buildMenuItem({
+          icon: ICONS.up,
+          label: 'Geser ke atas',
+          disabled: !allowDrag || zoneIdx <= 0,
+          onClick: () => movePromptStep(prompt.id, -1)
+        }));
+        list.appendChild(buildMenuItem({
+          icon: ICONS.down,
+          label: 'Geser ke bawah',
+          disabled: !allowDrag || zoneIdx >= zoneLen - 1,
+          onClick: () => movePromptStep(prompt.id, 1)
+        }));
+
+        const sep2 = document.createElement('div');
+        sep2.className = 'menu-sep';
+        list.appendChild(sep2);
+
+        list.appendChild(buildMenuItem({
+          icon: ICONS.trash,
+          label: 'Hapus prompt',
+          danger: true,
+          onClick: () => confirmDeletePrompt(prompt.id)
+        }));
+
+        const backdrop = document.getElementById('actionMenuBackdrop');
+        const menu = document.getElementById('actionMenu');
+        backdrop.classList.add('is-open');
+        menu.setAttribute('aria-hidden', 'false');
+
+        if (window.innerWidth > 767) {
+          menu.style.visibility = 'hidden';
+          menu.classList.add('is-open');
+          const menuW = menu.offsetWidth;
+          const menuH = menu.offsetHeight;
+          const rect = anchorEl.getBoundingClientRect();
+
+          let top = rect.bottom + 6;
+          if (top + menuH > window.innerHeight - 12 && rect.top - menuH - 6 > 12) {
+            top = rect.top - menuH - 6;
+          }
+          let left = rect.right - menuW;
+          left = Math.max(12, Math.min(left, window.innerWidth - menuW - 12));
+
+          menu.style.top = `${top}px`;
+          menu.style.left = `${left}px`;
+          menu.style.visibility = 'visible';
+        } else {
+          menu.style.top = '';
+          menu.style.left = '';
+          menu.style.visibility = 'visible';
+          menu.classList.add('is-open');
+        }
+      }
+
+      function closeActionMenu() {
+        if (openMenuAnchorEl) {
+          openMenuAnchorEl.classList.remove('is-open');
+          openMenuAnchorEl.setAttribute('aria-expanded', 'false');
+          openMenuAnchorEl = null;
+        }
+        openMenuPromptId = null;
+        document.getElementById('actionMenuBackdrop').classList.remove('is-open');
+        const menu = document.getElementById('actionMenu');
+        menu.classList.remove('is-open');
+        menu.setAttribute('aria-hidden', 'true');
+      }
+
+      /* ================================
+         View / Intip Full Modal
+      ================================ */
+      function openViewModal(promptId) {
+        const prompt = state.prompts.find(p => p.id === promptId);
+        if (!prompt) return;
+        viewingPromptId = prompt.id;
+
+        const tab = getTabById(prompt.tabId);
+        const totalChars = prompt.parts.reduce((sum, pt) => sum + pt.content.length, 0);
+        const isMulti = prompt.parts.length > 1;
+
+        document.getElementById('viewModalTitle').textContent = prompt.title;
+        document.getElementById('viewModalMeta').innerHTML =
+          `<span class="tab-dot" style="background:${escapeHtml(sanitizeColor(tab.color))}"></span>`
+          + `<span>${escapeHtml(tab.name)}</span>`
+          + `<span>·</span><span>${totalChars.toLocaleString('id-ID')} karakter</span>`
+          + `<span>·</span><span>Diubah ${escapeHtml(formatDateShort(prompt.updatedAt))}</span>`
+          + (prompt.pinned ? `<span>·</span><span style="color:var(--accent);font-weight:600;">Disematkan</span>` : '');
+
+        const noteEl = document.getElementById('viewModalNote');
+        if (prompt.note && prompt.note.trim()) {
+          noteEl.textContent = prompt.note;
+          noteEl.style.display = 'block';
+        } else {
+          noteEl.textContent = '';
+          noteEl.style.display = 'none';
+        }
+
+        const body = document.getElementById('viewModalBody');
+        body.innerHTML = '';
+
+        prompt.parts.forEach((pt, idx) => {
+          const box = document.createElement('div');
+          box.className = 'view-part';
+
+          if (isMulti) {
+            const head = document.createElement('div');
+            head.className = 'view-part-head';
+            const lbl = getPartLabel(pt, idx, prompt.parts.length);
+            const span = document.createElement('span');
+            span.textContent = `${lbl} · ${pt.content.length.toLocaleString('id-ID')} karakter`;
+            const copyB = document.createElement('button');
+            copyB.type = 'button';
+            copyB.className = 'btn btn-sm';
+            copyB.innerHTML = `${ICONS.copy}<span>Salin</span>`;
+            copyB.addEventListener('click', () => handleCopy(prompt, pt, idx, copyB, `view:${prompt.id}:${pt.id}`));
+            head.appendChild(span);
+            head.appendChild(copyB);
+            box.appendChild(head);
+          }
+
+          const pre = document.createElement('pre');
+          pre.className = 'view-part-text';
+          pre.textContent = pt.content;
+          box.appendChild(pre);
+          body.appendChild(box);
+        });
+
+        const primaryCopy = document.getElementById('viewPrimaryCopyBtn');
+        if (!isMulti) {
+          primaryCopy.style.display = 'inline-flex';
+          primaryCopy.className = 'btn btn-sm btn-primary';
+          primaryCopy.innerHTML = `${ICONS.copy}<span>Salin Prompt</span>`;
+          primaryCopy.onclick = () => handleCopy(prompt, prompt.parts[0], 0, primaryCopy, 'view:single');
+        } else {
+          primaryCopy.style.display = 'none';
+          primaryCopy.onclick = null;
+        }
+
+        openModal('viewModal');
+      }
+
+      /* ================================
+         Add / Edit Prompt Modal
+      ================================ */
+      function syncDraftPartsFromDom() {
+        const cards = document.querySelectorAll('#partsEditor .part-editor-card');
+        if (!cards.length) return;
+        cards.forEach((card, idx) => {
+          if (!promptModalState.parts[idx]) return;
+          const lbl = card.querySelector('.part-label-input');
+          const txt = card.querySelector('.part-content-input');
+          if (lbl) promptModalState.parts[idx].label = lbl.value;
+          if (txt) promptModalState.parts[idx].content = txt.value;
+        });
+      }
+
+      function getFormSnapshot() {
+        syncDraftPartsFromDom();
+        return JSON.stringify({
+          title: document.getElementById('pmTitle').value,
+          tabId: document.getElementById('pmTab').value,
+          note: document.getElementById('pmNote').value,
+          pinned: document.getElementById('pmPinned').checked,
+          parts: promptModalState.parts.map(p => ({ label: p.label, content: p.content }))
+        });
+      }
+
+      function renderPartsEditor() {
+        const container = document.getElementById('partsEditor');
+        container.innerHTML = '';
+        const isMulti = promptModalState.parts.length > 1;
+
+        promptModalState.parts.forEach((part, idx) => {
+          const card = document.createElement('div');
+          card.className = 'part-editor-card';
+
+          if (isMulti) {
+            const head = document.createElement('div');
+            head.className = 'part-editor-head';
+
+            const wrap = document.createElement('div');
+            wrap.className = 'part-editor-label-wrap';
+
+            const num = document.createElement('span');
+            num.className = 'part-num';
+            num.textContent = `#${idx + 1}`;
+
+            const lblInp = document.createElement('input');
+            lblInp.type = 'text';
+            lblInp.className = 'input part-label-input';
+            lblInp.style.height = '30px';
+            lblInp.placeholder = `Label tombol (mis. Tahap ${idx + 1})`;
+            lblInp.value = part.label;
+            lblInp.maxLength = 40;
+
+            wrap.appendChild(num);
+            wrap.appendChild(lblInp);
+            head.appendChild(wrap);
+
+            const ctrls = document.createElement('div');
+            ctrls.style.display = 'flex';
+            ctrls.style.gap = '4px';
+
+            const up = document.createElement('button');
+            up.type = 'button';
+            up.className = 'btn btn-icon-sm';
+            up.disabled = idx === 0;
+            up.title = 'Naikkan';
+            up.innerHTML = ICONS.up;
+            up.addEventListener('click', () => {
+              syncDraftPartsFromDom();
+              if (idx === 0) return;
+              const tmp = promptModalState.parts[idx - 1];
+              promptModalState.parts[idx - 1] = promptModalState.parts[idx];
+              promptModalState.parts[idx] = tmp;
+              renderPartsEditor();
+            });
+
+            const dn = document.createElement('button');
+            dn.type = 'button';
+            dn.className = 'btn btn-icon-sm';
+            dn.disabled = idx === promptModalState.parts.length - 1;
+            dn.title = 'Turunkan';
+            dn.innerHTML = ICONS.down;
+            dn.addEventListener('click', () => {
+              syncDraftPartsFromDom();
+              if (idx >= promptModalState.parts.length - 1) return;
+              const tmp = promptModalState.parts[idx + 1];
+              promptModalState.parts[idx + 1] = promptModalState.parts[idx];
+              promptModalState.parts[idx] = tmp;
+              renderPartsEditor();
+            });
+
+            const rm = document.createElement('button');
+            rm.type = 'button';
+            rm.className = 'btn btn-danger-ghost btn-icon-sm';
+            rm.title = 'Hapus bagian';
+            rm.innerHTML = ICONS.x;
+            rm.addEventListener('click', () => {
+              syncDraftPartsFromDom();
+              if (promptModalState.parts.length <= 1) return;
+              promptModalState.parts.splice(idx, 1);
+              if (promptModalState.parts.length === 1) promptModalState.parts[0].label = '';
+              renderPartsEditor();
+            });
+
+            ctrls.appendChild(up);
+            ctrls.appendChild(dn);
+            ctrls.appendChild(rm);
+            head.appendChild(ctrls);
+            card.appendChild(head);
+          }
+
+          const ta = document.createElement('textarea');
+          ta.className = 'textarea part-content-input';
+          ta.setAttribute('spellcheck', 'false');
+          ta.placeholder = isMulti
+            ? `Tempel teks bagian #${idx + 1}...`
+            : 'Tempel atau ketik teks prompt utuh...';
+          ta.value = part.content;
+          if (isMulti) ta.style.minHeight = '125px';
+
+          card.appendChild(ta);
+          container.appendChild(card);
+        });
+      }
+
+      function clearPromptErrors() {
+        ['pmTitleError', 'pmPartsError'].forEach(id => {
+          const el = document.getElementById(id);
+          el.textContent = '';
+          el.classList.remove('is-visible');
+        });
+      }
+
+      function openCreatePromptModal() {
+        clearPromptErrors();
+        promptModalState = {
+          mode: 'create',
+          editingId: null,
+          parts: [{ id: generateId('prt'), label: '', content: '' }],
+          initialSnapshot: ''
+        };
+        document.getElementById('promptModalTitle').textContent = 'Tambah Prompt';
+        document.getElementById('savePromptBtn').textContent = 'Simpan';
+        document.getElementById('pmTitle').value = '';
+        document.getElementById('pmNote').value = '';
+        document.getElementById('pmPinned').checked = false;
+        populateTabSelect(document.getElementById('pmTab'), state.settings.activeTabId);
+        renderPartsEditor();
+        promptModalState.initialSnapshot = getFormSnapshot();
+        openModal('promptModal');
+        setTimeout(() => document.getElementById('pmTitle').focus(), 30);
+      }
+
+      function openEditPromptModal(promptId) {
+        const prompt = state.prompts.find(p => p.id === promptId);
+        if (!prompt) return;
+        clearPromptErrors();
+        promptModalState = {
+          mode: 'edit',
+          editingId: prompt.id,
+          parts: prompt.parts.map(pt => ({ id: pt.id, label: pt.label || '', content: pt.content })),
+          initialSnapshot: ''
+        };
+        document.getElementById('promptModalTitle').textContent = 'Edit Prompt';
+        document.getElementById('savePromptBtn').textContent = 'Simpan Perubahan';
+        document.getElementById('pmTitle').value = prompt.title;
+        document.getElementById('pmNote').value = prompt.note || '';
+        document.getElementById('pmPinned').checked = Boolean(prompt.pinned);
+        populateTabSelect(document.getElementById('pmTab'), prompt.tabId);
+        renderPartsEditor();
+        promptModalState.initialSnapshot = getFormSnapshot();
+        openModal('promptModal');
+        setTimeout(() => document.getElementById('pmTitle').focus(), 30);
+      }
+
+      function attemptClosePromptModal() {
+        if (getFormSnapshot() !== promptModalState.initialSnapshot) {
+          openConfirm({
+            title: 'Tutup Tanpa Menyimpan?',
+            message: 'Ada perubahan yang belum disimpan. Jika ditutup, ketikan akan hilang.',
+            okText: 'Tutup',
+            danger: true,
+            onConfirm: () => closeModal('promptModal')
+          });
+          return;
+        }
+        closeModal('promptModal');
+      }
+
+      function savePromptFromModal() {
+        clearPromptErrors();
+        syncDraftPartsFromDom();
+
+        const title = document.getElementById('pmTitle').value.trim();
+        const tabId = document.getElementById('pmTab').value;
+        const note = document.getElementById('pmNote').value;
+        const pinned = document.getElementById('pmPinned').checked;
+        let hasError = false;
+
+        if (!title) {
+          const e = document.getElementById('pmTitleError');
+          e.textContent = 'Judul wajib diisi.';
+          e.classList.add('is-visible');
+          hasError = true;
+        }
+
+        const emptyIdx = promptModalState.parts.findIndex(pt => !pt.content.trim());
+        if (promptModalState.parts.length === 0 || emptyIdx !== -1) {
+          const e = document.getElementById('pmPartsError');
+          e.textContent = promptModalState.parts.length > 1
+            ? `Bagian #${emptyIdx + 1} masih kosong.`
+            : 'Isi prompt wajib diisi.';
+          e.classList.add('is-visible');
+          hasError = true;
+        }
+
+        if (hasError) return;
+
+        const isMulti = promptModalState.parts.length > 1;
+        const cleanedParts = promptModalState.parts.map((pt, i) => ({
+          id: pt.id || generateId('prt'),
+          label: isMulti ? (pt.label.trim() || `Bagian ${i + 1}`) : '',
+          content: pt.content
+        }));
+
+        const now = new Date().toISOString();
+
+        if (promptModalState.mode === 'create') {
+          const newId = generateId('prm');
+          const nextOrder = getZonePrompts(tabId, pinned).length;
+          state.prompts.push({
+            id: newId,
+            tabId,
+            title,
+            note,
+            pinned,
+            order: nextOrder,
+            parts: cleanedParts,
+            createdAt: now,
+            updatedAt: now
+          });
+          normalizeZone(tabId, pinned);
+          if (searchScope === 'current' && state.settings.activeTabId !== tabId) {
+            state.settings.activeTabId = tabId;
+          }
+          newlyAddedPromptId = newId;
+          persistState(true);
+          closeModal('promptModal');
+          renderAll();
+          showToast('Prompt ditambahkan.', 'success');
+        } else {
+          const target = state.prompts.find(p => p.id === promptModalState.editingId);
+          if (!target) return;
+          const oldTabId = target.tabId;
+          const oldPinned = Boolean(target.pinned);
+          const changedZone = oldTabId !== tabId || oldPinned !== pinned;
+
+          target.title = title;
+          target.tabId = tabId;
+          target.note = note;
+          target.pinned = pinned;
+          target.parts = cleanedParts;
+          target.updatedAt = now;
+
+          if (changedZone) {
+            target.order = (!oldPinned && pinned && oldTabId === tabId) ? -1 : getZonePrompts(tabId, pinned).length;
+            normalizeZone(oldTabId, oldPinned);
+            normalizeZone(tabId, pinned);
+          }
+
+          lastCopiedByPrompt.delete(target.id);
+          persistState(true);
+          closeModal('promptModal');
+          renderAll();
+          showToast(oldTabId !== tabId ? 'Diperbarui & dipindah ke tab tujuan.' : 'Perubahan disimpan.', 'success');
+        }
+      }
+
+      /* ================================
+         Delete (+ Undo) & Duplicate
+      ================================ */
+      function confirmDeletePrompt(promptId) {
+        const idx = state.prompts.findIndex(p => p.id === promptId);
+        if (idx === -1) return;
+        const prompt = state.prompts[idx];
+
+        openConfirm({
+          title: 'Hapus Prompt?',
+          message: `"${prompt.title}" akan dihapus dari tab ${getTabById(prompt.tabId).name}.`,
+          okText: 'Hapus',
+          danger: true,
+          onConfirm: () => {
+            const removed = JSON.parse(JSON.stringify(prompt));
+            state.prompts.splice(idx, 1);
+            normalizeZone(removed.tabId, removed.pinned);
+            lastCopiedByPrompt.delete(promptId);
+            persistState(true);
+            renderAll();
+
+            showToast(`"${removed.title}" dihapus.`, 'default', () => {
+              if (!state.tabs.some(t => t.id === removed.tabId)) {
+                removed.tabId = state.tabs[0].id;
+              }
+              state.prompts.push(removed);
+              normalizeZone(removed.tabId, removed.pinned);
+              persistState(true);
+              renderAll();
+              showToast('Prompt dipulihkan.', 'success');
+            });
+          }
+        });
+      }
+
+      function openDuplicateModal(promptId) {
+        const prompt = state.prompts.find(p => p.id === promptId);
+        if (!prompt) return;
+        duplicateTargetId = promptId;
+        document.getElementById('dupTitle').value = `${prompt.title} (Salinan)`;
+        document.getElementById('dupError').classList.remove('is-visible');
+        populateTabSelect(document.getElementById('dupTab'), prompt.tabId);
+        document.getElementById('dupOpenTarget').checked = true;
+        openModal('duplicateModal');
+        setTimeout(() => {
+          const inp = document.getElementById('dupTitle');
+          inp.focus();
+          inp.select();
+        }, 30);
+      }
+
+      function executeDuplicate() {
+        const src = state.prompts.find(p => p.id === duplicateTargetId);
+        if (!src) return;
+        const title = document.getElementById('dupTitle').value.trim();
+        if (!title) {
+          const e = document.getElementById('dupError');
+          e.textContent = 'Judul wajib diisi.';
+          e.classList.add('is-visible');
+          return;
+        }
+        const targetTabId = document.getElementById('dupTab').value;
+        const now = new Date().toISOString();
+        const newId = generateId('prm');
+        state.prompts.push({
+          id: newId,
+          tabId: targetTabId,
+          title,
+          note: src.note,
+          pinned: false,
+          order: getZonePrompts(targetTabId, false).length,
+          parts: src.parts.map(pt => ({ id: generateId('prt'), label: pt.label, content: pt.content })),
+          createdAt: now,
+          updatedAt: now
+        });
+        normalizeZone(targetTabId, false);
+        newlyAddedPromptId = newId;
+        if (document.getElementById('dupOpenTarget').checked) {
+          state.settings.activeTabId = targetTabId;
+          searchScope = 'current';
+        }
+        persistState(true);
+        closeModal('duplicateModal');
+        renderAll();
+        showToast(`Diduplikat ke tab "${getTabById(targetTabId).name}".`, 'success');
+      }
+
+      /* ================================
+         Tab Management
+      ================================ */
+      function renderNewTabColors() {
+        const wrap = document.getElementById('newTabColors');
+        wrap.innerHTML = '';
+        COLOR_PALETTE.forEach(c => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'color-swatch' + (newTabColor === c.hex ? ' is-selected' : '');
+          btn.style.setProperty('--swatch-color', c.hex);
+          btn.title = c.name;
+          btn.setAttribute('aria-label', `Warna ${c.name}`);
+          btn.addEventListener('click', () => {
+            newTabColor = c.hex;
+            renderNewTabColors();
+          });
+          wrap.appendChild(btn);
+        });
+      }
+
+      function openAddTabModal() {
+        newTabColor = getNextPaletteColor(state.tabs);
+        document.getElementById('newTabName').value = '';
+        document.getElementById('newTabError').textContent = '';
+        document.getElementById('newTabError').classList.remove('is-visible');
+        renderNewTabColors();
+        openModal('addTabModal');
+        setTimeout(() => document.getElementById('newTabName').focus(), 30);
+      }
+
+      function saveNewTab() {
+        const name = document.getElementById('newTabName').value.trim();
+        const err = document.getElementById('newTabError');
+        if (!name) {
+          err.textContent = 'Nama tab wajib diisi.';
+          err.classList.add('is-visible');
+          return;
+        }
+        const tab = {
+          id: generateId('tab'),
+          name,
+          color: sanitizeColor(newTabColor),
+          order: state.tabs.length,
+          createdAt: new Date().toISOString()
+        };
+        state.tabs.push(tab);
+        state.settings.activeTabId = tab.id;
+        searchScope = 'current';
+        persistState(true);
+        closeModal('addTabModal');
+        renderAll();
+        if (document.getElementById('manageTabsModal').classList.contains('is-open')) {
+          renderManageTabList();
+        }
+        showToast(`Tab "${name}" dibuat.`, 'success');
+        setTimeout(() => {
+          const el = document.querySelector(`.tab-btn[data-tab-id="${tab.id}"]`);
+          if (el) el.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+        }, 40);
+      }
+
+      function renderManageTabList() {
+        const list = document.getElementById('manageTabList');
+        list.innerHTML = '';
+        state.tabs.forEach((tab, idx) => {
+          const item = document.createElement('div');
+          item.className = 'manage-tab-item';
+
+          const row = document.createElement('div');
+          row.className = 'manage-tab-row';
+
+          const inp = document.createElement('input');
+          inp.type = 'text';
+          inp.className = 'input manage-tab-name';
+          inp.value = tab.name;
+          inp.maxLength = 60;
+          inp.setAttribute('aria-label', `Nama tab ${tab.name}`);
+
+          const commitRename = () => {
+            const val = inp.value.trim();
+            if (!val) {
+              inp.value = tab.name;
+              showToast('Nama tab tidak boleh kosong.', 'error');
+              return;
+            }
+            if (val !== tab.name) {
+              tab.name = val;
+              persistState(true);
+              renderAll();
+              renderManageTabList();
+            }
+          };
+          inp.addEventListener('keydown', e => {
+            if (e.key === 'Enter') { e.preventDefault(); commitRename(); }
+          });
+          inp.addEventListener('blur', commitRename);
+
+          const countEl = document.createElement('span');
+          countEl.className = 'hint-text';
+          countEl.textContent = `${getTabPromptCount(tab.id)} item`;
+
+          const up = document.createElement('button');
+          up.type = 'button';
+          up.className = 'btn btn-icon-sm';
+          up.disabled = idx === 0;
+          up.title = 'Geser ke kiri';
+          up.innerHTML = ICONS.up;
+          up.addEventListener('click', () => {
+            if (idx === 0) return;
+            const tmp = state.tabs[idx - 1];
+            state.tabs[idx - 1] = state.tabs[idx];
+            state.tabs[idx] = tmp;
+            state.tabs.forEach((t, i) => { t.order = i; });
+            persistState(true);
+            renderAll();
+            renderManageTabList();
+          });
+
+          const dn = document.createElement('button');
+          dn.type = 'button';
+          dn.className = 'btn btn-icon-sm';
+          dn.disabled = idx === state.tabs.length - 1;
+          dn.title = 'Geser ke kanan';
+          dn.innerHTML = ICONS.down;
+          dn.addEventListener('click', () => {
+            if (idx >= state.tabs.length - 1) return;
+            const tmp = state.tabs[idx + 1];
+            state.tabs[idx + 1] = state.tabs[idx];
+            state.tabs[idx] = tmp;
+            state.tabs.forEach((t, i) => { t.order = i; });
+            persistState(true);
+            renderAll();
+            renderManageTabList();
+          });
+
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'btn btn-danger-ghost btn-icon-sm';
+          del.disabled = state.tabs.length <= 1;
+          del.title = state.tabs.length <= 1 ? 'Minimal 1 tab harus ada' : 'Hapus tab';
+          del.innerHTML = ICONS.trash;
+          del.addEventListener('click', () => requestDeleteTab(tab.id));
+
+          row.appendChild(inp);
+          row.appendChild(countEl);
+          row.appendChild(up);
+          row.appendChild(dn);
+          row.appendChild(del);
+
+          const pal = document.createElement('div');
+          pal.className = 'color-palette';
+          COLOR_PALETTE.forEach(c => {
+            const sw = document.createElement('button');
+            sw.type = 'button';
+            sw.className = 'color-swatch color-swatch-sm' + (sanitizeColor(tab.color) === c.hex ? ' is-selected' : '');
+            sw.style.setProperty('--swatch-color', c.hex);
+            sw.title = c.name;
+            sw.addEventListener('click', () => {
+              tab.color = c.hex;
+              persistState(true);
+              renderAll();
+              renderManageTabList();
+            });
+            pal.appendChild(sw);
+          });
+
+          item.appendChild(row);
+          item.appendChild(pal);
+          list.appendChild(item);
+        });
+      }
+
+      function requestDeleteTab(tabId) {
+        if (state.tabs.length <= 1) return;
+        const tab = state.tabs.find(t => t.id === tabId);
+        if (!tab) return;
+        const count = getTabPromptCount(tabId);
+
+        if (count === 0) {
+          openConfirm({
+            title: `Hapus Tab "${tab.name}"?`,
+            message: 'Tab ini kosong.',
+            okText: 'Hapus Tab',
+            danger: true,
+            onConfirm: () => {
+              removeTab(tabId, null, false);
+              renderManageTabList();
+              showToast(`Tab "${tab.name}" dihapus.`);
+            }
+          });
+          return;
+        }
+
+        deleteTabTargetId = tabId;
+        document.getElementById('deleteTabSummary').textContent = `Tab "${tab.name}" berisi ${count} prompt.`;
+        const firstOther = state.tabs.find(t => t.id !== tabId);
+        populateTabSelect(document.getElementById('dtTargetTab'), firstOther.id, tabId);
+        document.getElementById('dtModeMove').checked = true;
+        updateDeleteTabCards();
+        openModal('deleteTabModal');
+      }
+
+      function updateDeleteTabCards() {
+        const isMove = document.getElementById('dtModeMove').checked;
+        document.getElementById('dtOptMoveCard').classList.toggle('is-selected', isMove);
+        document.getElementById('dtOptWipeCard').classList.toggle('is-selected', !isMove);
+        document.getElementById('dtTargetTab').disabled = !isMove;
+        document.getElementById('confirmDeleteTabBtn').textContent = isMove ? 'Pindahkan & Hapus' : 'Hapus Semua';
+      }
+
+      function removeTab(tabId, moveToTabId, wipePrompts) {
+        if (wipePrompts) {
+          state.prompts = state.prompts.filter(p => p.tabId !== tabId);
+        } else if (moveToTabId) {
+          state.prompts.forEach(p => {
+            if (p.tabId === tabId) p.tabId = moveToTabId;
+          });
+          normalizeZone(moveToTabId, true);
+          normalizeZone(moveToTabId, false);
+        }
+        state.tabs = state.tabs.filter(t => t.id !== tabId);
+        state.tabs.forEach((t, i) => { t.order = i; });
+        if (state.settings.activeTabId === tabId) {
+          state.settings.activeTabId = moveToTabId || state.tabs[0].id;
+        }
+        persistState(true);
+        renderAll();
+      }
+
+      /* ================================
+         Export / Import JSON (v1 & v2 compatible)
+      ================================ */
+      function exportBackupJson() {
+        const exportedAt = new Date().toISOString();
+        const payload = buildCanonicalPayload(state, exportedAt);
+        const blob = new Blob([JSON.stringify(payload, null, 2) + '\n'], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `prompt-hub-backup-${getTimestampForFile()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+        state.meta.dirty = false;
+        state.meta.lastExportedAt = exportedAt;
+        persistState(false);
+        renderFooterStatus();
+        showToast('Backup JSON diunduh.', 'success');
+      }
+
+      function handleImportFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || ''));
+            const normalized = normalizeState(parsed);
+            if (!normalized) {
+              showToast('Format JSON tidak valid.', 'error');
+              return;
+            }
+            pendingImportPayload = normalized;
+            document.getElementById('importSummary').textContent =
+              `"${file.name}": ${normalized.tabs.length} tab, ${normalized.prompts.length} prompt (skema v${parsed.schemaVersion || 1}).`;
+            document.getElementById('impModeMerge').checked = true;
+            updateImportCards();
+            openModal('importModal');
+          } catch (e) {
+            showToast('Gagal membaca file JSON.', 'error');
+          }
+        };
+        reader.onerror = () => showToast('Gagal membuka file.', 'error');
+        reader.readAsText(file, 'utf-8');
+      }
+
+      function updateImportCards() {
+        const isMerge = document.getElementById('impModeMerge').checked;
+        document.getElementById('impOptMergeCard').classList.toggle('is-selected', isMerge);
+        document.getElementById('impOptReplaceCard').classList.toggle('is-selected', !isMerge);
+      }
+
+      function promptSig(p) {
+        return JSON.stringify({
+          title: p.title,
+          note: p.note,
+          parts: p.parts.map(pt => ({ label: pt.label, content: pt.content }))
+        });
+      }
+
+      function executeImport() {
+        if (!pendingImportPayload) return;
+        const isMerge = document.getElementById('impModeMerge').checked;
+
+        if (!isMerge) {
+          state.tabs = pendingImportPayload.tabs;
+          state.prompts = pendingImportPayload.prompts;
+          state.settings.activeTabId = state.tabs[0].id;
+          state.revision = (state.revision || 1) + 1;
+          state.meta.dirty = false;
+          state.meta.lastExportedAt = new Date().toISOString();
+          lastCopiedByPrompt.clear();
+          persistState(false);
+          markPendingSyncAndSchedule();
+          closeModal('importModal');
+          pendingImportPayload = null;
+          renderAll();
+          showToast(`Dipulihkan: ${state.tabs.length} tab, ${state.prompts.length} prompt.`, 'success');
+          return;
+        }
+
+        const tabIdMap = new Map();
+        let addedTabs = 0;
+        let addedPrompts = 0;
+        let skipped = 0;
+
+        pendingImportPayload.tabs.forEach(impTab => {
+          const existing = state.tabs.find(
+            t => t.id === impTab.id || t.name.trim().toLowerCase() === impTab.name.trim().toLowerCase()
+          );
+          if (existing) {
+            tabIdMap.set(impTab.id, existing.id);
+          } else {
+            let id = impTab.id;
+            while (state.tabs.some(t => t.id === id)) id = generateId('tab');
+            state.tabs.push({
+              id,
+              name: impTab.name,
+              color: sanitizeColor(impTab.color),
+              order: state.tabs.length,
+              createdAt: impTab.createdAt
+            });
+            tabIdMap.set(impTab.id, id);
+            addedTabs++;
+          }
+        });
+
+        pendingImportPayload.prompts.forEach(impP => {
+          const targetTabId = tabIdMap.get(impP.tabId) || state.tabs[0].id;
+          const sig = promptSig(impP);
+          const dupById = state.prompts.find(p => p.id === impP.id && promptSig(p) === sig);
+          const dupInTab = state.prompts.find(p => p.tabId === targetTabId && promptSig(p) === sig);
+          if (dupById || dupInTab) {
+            skipped++;
+            return;
+          }
+          let id = impP.id;
+          while (state.prompts.some(p => p.id === id)) id = generateId('prm');
+          state.prompts.push({
+            ...impP,
+            id,
+            tabId: targetTabId,
+            order: getZonePrompts(targetTabId, impP.pinned).length,
+            parts: impP.parts.map(pt => ({ ...pt, id: generateId('prt') }))
+          });
+          addedPrompts++;
+        });
+
+        normalizeAllZoneOrders(state.tabs, state.prompts);
+        persistState(true);
+        closeModal('importModal');
+        pendingImportPayload = null;
+        renderAll();
+        showToast(
+          `Digabung: +${addedTabs} tab, +${addedPrompts} prompt${skipped ? ` (${skipped} sama dilewati)` : ''}.`,
+          'success'
+        );
+      }
+
+      /* ================================
+         GitHub Sync Adapter (Private Repo)
+      ================================ */
+      function encodeRepoPath(path) {
+        return String(path || '')
+          .replace(/^\/+/, '')
+          .split('/')
+          .filter(Boolean)
+          .map(encodeURIComponent)
+          .join('/');
+      }
+
+      function mapGhHttpError(status, message, context) {
+        const msg = String(message || '');
+        if (status === 401) return 'Token PAT tidak valid atau sudah kedaluwarsa (401).';
+        if (status === 403) {
+          if (/rate limit/i.test(msg)) return 'Batas permintaan GitHub API sementara tercapai (403).';
+          return 'Akses ditolak (403). Pastikan PAT memiliki izin Contents: Read & write pada repo ini.';
+        }
+        if (status === 404) {
+          if (context === 'repo') return 'Repo private tidak ditemukan atau token tidak punya akses ke repo ini (404).';
+          return 'File JSON belum ada di branch tersebut (404).';
+        }
+        if (status === 409) return 'Konflik versi SHA (409): file di GitHub telah berubah di perangkat lain.';
+        if (status === 422) {
+          if (/sha/i.test(msg)) return 'Konflik versi SHA (422): file di GitHub telah berubah di perangkat lain.';
+          return `Permintaan ditolak GitHub (422): ${msg || 'periksa branch/path.'}`;
+        }
+        return msg ? `GitHub API error (${status}): ${msg}` : `GitHub API error (${status}).`;
+      }
+
+      const GitHubSync = {
+        async apiRequest(url, options = {}, token = ghConfig.token, context = 'contents') {
+          let res;
+          try {
+            res = await fetch(url, {
+              ...options,
+              cache: 'no-store',
+              headers: {
+                Accept: 'application/vnd.github+json',
+                Authorization: `Bearer ${token}`,
+                'X-GitHub-Api-Version': GH_API_VERSION,
+                ...(options.headers || {})
+              }
+            });
+          } catch (e) {
+            const err = new Error(navigator.onLine === false ? 'Perangkat sedang offline.' : 'Gagal menghubungi api.github.com (periksa koneksi internet).');
+            err.isNetwork = true;
+            throw err;
+          }
+
+          let body = null;
+          const text = await res.text();
+          if (text) {
+            try { body = JSON.parse(text); } catch (_) { body = null; }
+          }
+
+          if (!res.ok) {
+            const err = new Error(mapGhHttpError(res.status, body && body.message, context));
+            err.status = res.status;
+            err.rawMessage = body && body.message ? body.message : '';
+            throw err;
+          }
+          return body;
+        },
+
+        async verifyRepo(cfg) {
+          const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}`;
+          return this.apiRequest(url, { method: 'GET' }, cfg.token, 'repo');
+        },
+
+        async fetchRemote(cfg = ghConfig) {
+          const encodedPath = encodeRepoPath(cfg.path);
+          const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${encodedPath}?ref=${encodeURIComponent(cfg.branch)}`;
+          let data;
+          try {
+            data = await this.apiRequest(url, { method: 'GET' }, cfg.token, 'contents');
+          } catch (err) {
+            if (err.status === 404) {
+              return { exists: false };
+            }
+            throw err;
+          }
+
+          if (Array.isArray(data) || !data || typeof data.sha !== 'string') {
+            throw new Error('Path yang dimasukkan bukan file JSON.');
+          }
+
+          let contentStr = '';
+          if (typeof data.content === 'string' && data.content.trim()) {
+            contentStr = base64ToUtf8(data.content);
+          } else {
+            // Fallback untuk file > 1 MB (Git Blobs API)
+            const blobUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/git/blobs/${encodeURIComponent(data.sha)}`;
+            const blobData = await this.apiRequest(blobUrl, { method: 'GET' }, cfg.token, 'contents');
+            if (!blobData || typeof blobData.content !== 'string') {
+              throw new Error('Gagal membaca isi file dari GitHub Blob API.');
+            }
+            contentStr = base64ToUtf8(blobData.content);
+          }
+
+          let parsed;
+          try {
+            parsed = JSON.parse(contentStr);
+          } catch (e) {
+            throw new Error('File JSON di repo private tidak valid / rusak.');
+          }
+
+          const normalized = normalizeState(parsed);
+          if (!normalized) {
+            throw new Error('Struktur JSON di repo private tidak sesuai skema Prompt Hub.');
+          }
+
+          return {
+            exists: true,
+            sha: data.sha,
+            rawRevision: Number.isInteger(parsed.revision) ? parsed.revision : normalized.revision,
+            exportedAt: typeof parsed.exportedAt === 'string' ? parsed.exportedAt : null,
+            state: normalized
+          };
+        },
+
+        async putRemote(payloadObj, sha, commitMessage, cfg = ghConfig) {
+          const encodedPath = encodeRepoPath(cfg.path);
+          const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${encodedPath}`;
+          const jsonStr = JSON.stringify(payloadObj, null, 2) + '\n';
+          const body = {
+            message: commitMessage,
+            content: utf8ToBase64(jsonStr),
+            branch: cfg.branch
+          };
+          if (sha) body.sha = sha;
+
+          return this.apiRequest(
+            url,
+            {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(body)
+            },
+            cfg.token,
+            'contents'
+          );
+        },
+
+        applyRemoteToLocal(remote) {
+          const prevTheme = state.settings.theme;
+          const prevActiveTabId = state.settings.activeTabId;
+          const nextTabExists = remote.state.tabs.some(t => t.id === prevActiveTabId);
+
+          state.tabs = remote.state.tabs;
+          state.prompts = remote.state.prompts;
+          state.revision = remote.rawRevision || remote.state.revision || 1;
+          state.settings.theme = prevTheme;
+          state.settings.activeTabId = nextTabExists ? prevActiveTabId : remote.state.tabs[0].id;
+          state.meta.dirty = false;
+          state.meta.lastModifiedAt = new Date().toISOString();
+
+          lastCopiedByPrompt.clear();
+          conflictRemote = null;
+          StorageAdapter.save(state);
+
+          ghConfig.lastSha = remote.sha;
+          ghConfig.lastSyncedAt = new Date().toISOString();
+          ghConfig.lastSyncedRevision = state.revision;
+          ghConfig.pendingSync = false;
+          saveGhConfig();
+
+          ghStatus.phase = 'synced';
+          ghStatus.message = '';
+          ghStatus.lastCheckAt = Date.now();
+          renderAll();
+        },
+
+        async pull({ silent = false, allowPushIfPending = false, fromVisibility = false } = {}) {
+          if (!isGhConfigured() || isSyncing) return;
+          if (fromVisibility && Date.now() - ghStatus.lastCheckAt < 15000) return;
+          if (navigator.onLine === false) {
+            ghStatus.phase = 'offline';
+            ghStatus.message = 'Offline — memakai cache lokal';
+            renderFooterStatus();
+            if (!silent) showToast('Perangkat sedang offline.', 'error');
+            return;
+          }
+
+          isSyncing = true;
+          ghStatus.phase = 'syncing';
+          ghStatus.message = '';
+          renderFooterStatus();
+
+          try {
+            const remote = await this.fetchRemote(ghConfig);
+            ghStatus.lastCheckAt = Date.now();
+
+            if (!remote.exists) {
+              if (state.prompts.length > 0 || ghConfig.pendingSync) {
+                isSyncing = false;
+                await this.push({ silent, shaOverride: null });
+                return;
+              }
+              ghConfig.lastSha = null;
+              ghStatus.phase = 'pending';
+              ghStatus.message = 'File JSON belum dibuat di repo private.';
+              saveGhConfig();
+              renderFooterStatus();
+              if (!silent) showToast('File belum ada di repo — klik Kirim ke GitHub.', 'default');
+              return;
+            }
+
+            if (remote.sha !== ghConfig.lastSha) {
+              const localSig = dataContentSignature(state);
+              const remoteSig = dataContentSignature(remote.state);
+
+              if (localSig === remoteSig) {
+                ghConfig.lastSha = remote.sha;
+                ghConfig.lastSyncedAt = new Date().toISOString();
+                ghConfig.lastSyncedRevision = remote.rawRevision || state.revision;
+                ghConfig.pendingSync = false;
+                state.meta.dirty = false;
+                StorageAdapter.save(state);
+                saveGhConfig();
+                ghStatus.phase = 'synced';
+                renderFooterStatus();
+                if (!silent) showToast('Sudah sinkron dengan GitHub.', 'success');
+                return;
+              }
+
+              if (ghConfig.pendingSync) {
+                conflictRemote = remote;
+                ghStatus.phase = 'conflict';
+                ghStatus.message = 'Konflik versi terdeteksi';
+                renderFooterStatus();
+                openConflictModal();
+                return;
+              }
+
+              // Hindari mengganti data diam-diam saat form edit sedang terbuka
+              if (fromVisibility && document.getElementById('promptModal').classList.contains('is-open')) {
+                ghStatus.phase = 'pending';
+                ghStatus.message = 'Pembaruan GitHub menunggu form selesai';
+                renderFooterStatus();
+                showToast('Ada pembaruan di GitHub — tarik setelah selesai mengedit.', 'default');
+                return;
+              }
+
+              this.applyRemoteToLocal(remote);
+              showToast('Data terbaru dimuat dari GitHub.', 'success');
+              return;
+            }
+
+            // SHA sama
+            if (ghConfig.pendingSync && allowPushIfPending) {
+              isSyncing = false;
+              await this.push({ silent });
+              return;
+            }
+
+            ghStatus.phase = ghConfig.pendingSync ? 'pending' : 'synced';
+            ghStatus.message = '';
+            renderFooterStatus();
+            if (!silent) showToast('Sudah memakai versi terbaru dari GitHub.', 'success');
+          } catch (err) {
+            ghStatus.phase = err.isNetwork ? 'offline' : 'error';
+            ghStatus.message = err.message;
+            renderFooterStatus();
+            if (!silent) showToast(err.message, 'error');
+          } finally {
+            isSyncing = false;
+            if (ghStatus.phase === 'syncing') {
+              ghStatus.phase = ghConfig.pendingSync ? 'pending' : 'synced';
+              renderFooterStatus();
+            }
+          }
+        },
+
+        async push({ silent = false, force = false, shaOverride } = {}) {
+          if (!isGhConfigured()) return;
+          if (isSyncing) {
+            scheduleAutoPush(600);
+            return;
+          }
+          if (navigator.onLine === false) {
+            ghStatus.phase = 'offline';
+            ghStatus.message = 'Offline — perubahan menunggu sinkron';
+            renderFooterStatus();
+            if (!silent) showToast('Perangkat sedang offline.', 'error');
+            return;
+          }
+
+          isSyncing = true;
+          ghStatus.phase = 'syncing';
+          ghStatus.message = '';
+          renderFooterStatus();
+
+          const seqAtStart = localMutationSeq;
+          const revAtStart = state.revision || 1;
+          const exportedAt = new Date().toISOString();
+          const payloadObj = buildCanonicalPayload(state, exportedAt);
+          const targetSha = force && conflictRemote
+            ? conflictRemote.sha
+            : (shaOverride !== undefined ? shaOverride : ghConfig.lastSha);
+          const commitMessage = force
+            ? `sync: overwrite with local rev ${revAtStart}`
+            : `sync: prompt-hub rev ${revAtStart} (${payloadObj.tabs.length} tab, ${payloadObj.prompts.length} prompt)`;
+
+          try {
+            const res = await this.putRemote(payloadObj, targetSha, commitMessage, ghConfig);
+            const newSha = res && res.content && typeof res.content.sha === 'string' ? res.content.sha : targetSha;
+
+            ghConfig.lastSha = newSha;
+            ghConfig.lastSyncedAt = exportedAt;
+            ghConfig.lastSyncedRevision = revAtStart;
+            ghStatus.lastCheckAt = Date.now();
+            conflictRemote = null;
+
+            if (localMutationSeq === seqAtStart) {
+              ghConfig.pendingSync = false;
+              state.meta.dirty = false;
+              StorageAdapter.save(state);
+              ghStatus.phase = 'synced';
+            } else {
+              ghConfig.pendingSync = true;
+              ghStatus.phase = 'pending';
+              scheduleAutoPush(400);
+            }
+            saveGhConfig();
+            renderFooterStatus();
+            if (!silent) showToast('Perubahan tersimpan ke GitHub.', 'success');
+          } catch (err) {
+            if (err.status === 409 || (err.status === 422 && /sha/i.test(err.rawMessage || ''))) {
+              try {
+                const latest = await this.fetchRemote(ghConfig);
+                if (latest.exists) {
+                  conflictRemote = latest;
+                  ghStatus.phase = 'conflict';
+                  ghStatus.message = 'Konflik versi terdeteksi';
+                  renderFooterStatus();
+                  openConflictModal();
+                  return;
+                }
+              } catch (_) {}
+            }
+            ghStatus.phase = err.isNetwork ? 'offline' : 'error';
+            ghStatus.message = err.message;
+            renderFooterStatus();
+            if (!silent) showToast(err.message, 'error');
+          } finally {
+            isSyncing = false;
+            if (ghStatus.phase === 'syncing') {
+              ghStatus.phase = ghConfig.pendingSync ? 'pending' : 'synced';
+              renderFooterStatus();
+            }
+          }
+        }
+      };
+
+      /* ================================
+         Sync & Conflict Modals
+      ================================ */
+      function renderSyncModalStatus() {
+        const dot = document.getElementById('syncModalDot');
+        const stateText = document.getElementById('syncModalStateText');
+        const metaText = document.getElementById('syncModalMetaText');
+        const manualRow = document.getElementById('syncManualActions');
+        if (!dot || !stateText || !metaText || !manualRow) return;
+
+        if (!isGhConfigured()) {
+          dot.style.background = 'var(--border-strong)';
+          stateText.textContent = 'Belum terhubung (mode lokal)';
+          metaText.textContent = 'Isi detail repo private & Fine-grained PAT untuk mengaktifkan sinkronisasi.';
+          manualRow.style.display = 'none';
+          return;
+        }
+
+        manualRow.style.display = 'flex';
+        const target = `${ghConfig.owner}/${ghConfig.repo} (${ghConfig.branch}:${ghConfig.path})`;
+        const shaLabel = formatShortSha(ghConfig.lastSha);
+        const syncedLabel = ghConfig.lastSyncedAt ? formatDateShort(ghConfig.lastSyncedAt) : 'belum pernah';
+
+        if (ghStatus.phase === 'syncing') {
+          dot.style.background = 'var(--accent)';
+          stateText.textContent = 'Menyinkronkan...';
+        } else if (ghStatus.phase === 'conflict') {
+          dot.style.background = 'var(--warning-dot)';
+          stateText.textContent = 'Konflik versi terdeteksi';
+        } else if (ghStatus.phase === 'error') {
+          dot.style.background = 'var(--danger)';
+          stateText.textContent = 'Gagal sinkronisasi';
+        } else if (ghStatus.phase === 'offline') {
+          dot.style.background = 'var(--warning-dot)';
+          stateText.textContent = 'Offline (cache lokal aktif)';
+        } else if (ghConfig.pendingSync) {
+          dot.style.background = 'var(--warning-dot)';
+          stateText.textContent = 'Ada perubahan menunggu sinkron';
+        } else {
+          dot.style.background = 'var(--success)';
+          stateText.textContent = 'Terhubung & tersinkron';
+        }
+
+        metaText.textContent = `${target} · rev ${state.revision || 1} · sha ${shaLabel} · sync: ${syncedLabel}`
+          + (ghStatus.message && ghStatus.phase === 'error' ? `\n${ghStatus.message}` : '');
+      }
+
+      function setSyncFormError(msg) {
+        const el = document.getElementById('syncFormError');
+        el.textContent = msg || '';
+        el.classList.toggle('is-visible', Boolean(msg));
+      }
+
+      function openSyncModal() {
+        setSyncFormError('');
+        document.getElementById('ghOwner').value = ghConfig.owner || '';
+        document.getElementById('ghRepo').value = ghConfig.repo || '';
+        document.getElementById('ghBranch').value = ghConfig.branch || 'main';
+        document.getElementById('ghPath').value = ghConfig.path || 'prompts.json';
+        const tokenInp = document.getElementById('ghToken');
+        tokenInp.value = ghConfig.token || '';
+        tokenInp.type = 'password';
+        document.getElementById('btnToggleGhToken').textContent = 'Lihat';
+        document.getElementById('ghAutoSync').checked = ghConfig.autoSync !== false;
+        renderSyncModalStatus();
+        openModal('syncModal');
+      }
+
+      async function saveAndTestGhConfig() {
+        setSyncFormError('');
+        const owner = document.getElementById('ghOwner').value.trim();
+        const repo = document.getElementById('ghRepo').value.trim();
+        const branch = document.getElementById('ghBranch').value.trim() || 'main';
+        const path = document.getElementById('ghPath').value.trim().replace(/^\/+/, '') || 'prompts.json';
+        const token = document.getElementById('ghToken').value.trim();
+        const autoSync = document.getElementById('ghAutoSync').checked;
+
+        if (!owner || !repo || !token) {
+          setSyncFormError('Owner, Nama Repo Private, dan Token PAT wajib diisi.');
+          return;
+        }
+        if (isSyncing) return;
+
+        const btn = document.getElementById('btnGhSaveTest');
+        const oldLabel = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = 'Memeriksa...';
+
+        const prevSameTarget = ghConfig.enabled
+          && ghConfig.owner === owner
+          && ghConfig.repo === repo
+          && ghConfig.branch === branch
+          && ghConfig.path === path;
+
+        const testCfg = {
+          enabled: true,
+          owner,
+          repo,
+          branch,
+          path,
+          token,
+          autoSync,
+          lastSha: prevSameTarget ? ghConfig.lastSha : null,
+          lastSyncedAt: prevSameTarget ? ghConfig.lastSyncedAt : null,
+          lastSyncedRevision: prevSameTarget ? ghConfig.lastSyncedRevision : null,
+          pendingSync: prevSameTarget ? ghConfig.pendingSync : false
+        };
+
+        try {
+          await GitHubSync.verifyRepo(testCfg);
+          const remote = await GitHubSync.fetchRemote(testCfg);
+
+          ghConfig = testCfg;
+          ghStatus.lastCheckAt = Date.now();
+          saveGhConfig();
+
+          if (!remote.exists) {
+            ghConfig.lastSha = null;
+            ghConfig.pendingSync = true;
+            saveGhConfig();
+            ghStatus.phase = 'pending';
+            ghStatus.message = 'File JSON belum ada di repo.';
+            renderFooterStatus();
+            openConfirm({
+              title: 'File Belum Ada di Repo',
+              message: `Repo terhubung, tetapi "${path}" belum ada di branch "${branch}". Unggah data lokal saat ini (${state.tabs.length} tab, ${state.prompts.length} prompt) sebagai file awal?`,
+              okText: 'Unggah Sekarang',
+              danger: false,
+              onConfirm: () => GitHubSync.push({ silent: false, shaOverride: null })
+            });
+            return;
+          }
+
+          const localSig = dataContentSignature(state);
+          const remoteSig = dataContentSignature(remote.state);
+
+          if (localSig === remoteSig) {
+            ghConfig.lastSha = remote.sha;
+            ghConfig.lastSyncedAt = new Date().toISOString();
+            ghConfig.lastSyncedRevision = remote.rawRevision || state.revision;
+            ghConfig.pendingSync = false;
+            state.meta.dirty = false;
+            StorageAdapter.save(state);
+            saveGhConfig();
+            ghStatus.phase = 'synced';
+            ghStatus.message = '';
+            renderFooterStatus();
+            showToast('Terhubung! Data lokal sudah cocok dengan GitHub.', 'success');
+            return;
+          }
+
+          if (state.prompts.length === 0 || (prevSameTarget && !ghConfig.pendingSync)) {
+            GitHubSync.applyRemoteToLocal(remote);
+            showToast('Terhubung! Data terbaru dimuat dari GitHub.', 'success');
+            return;
+          }
+
+          // Lokal berisi data berbeda & bukan perangkat kosong: minta konfirmasi tegas
+          conflictRemote = remote;
+          ghStatus.phase = 'conflict';
+          ghStatus.message = 'Konflik versi terdeteksi';
+          renderFooterStatus();
+          openConflictModal();
+        } catch (err) {
+          setSyncFormError(err.message);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = oldLabel;
+        }
+      }
+
+      function disconnectGh() {
+        openConfirm({
+          title: 'Putus Koneksi GitHub?',
+          message: 'Token dan pengaturan GitHub akan dihapus dari browser ini saja. Seluruh tab dan prompt lokal tetap aman.',
+          okText: 'Putus Koneksi',
+          danger: true,
+          onConfirm: () => {
+            if (syncPushTimer) {
+              clearTimeout(syncPushTimer);
+              syncPushTimer = null;
+            }
+            conflictRemote = null;
+            ghConfig = createDefaultGhConfig();
+            localStorage.removeItem(GH_CONFIG_KEY);
+            ghStatus.phase = 'local';
+            ghStatus.message = '';
+            closeModal('syncModal');
+            renderFooterStatus();
+            showToast('Koneksi GitHub diputus. Mode lokal aktif.', 'default');
+          }
+        });
+      }
+
+      function openConflictModal() {
+        if (!conflictRemote) return;
+        document.getElementById('conflictLocalCount').textContent = `${state.tabs.length} tab · ${state.prompts.length} prompt`;
+        document.getElementById('conflictLocalMeta').textContent =
+          `rev ${state.revision || 1}` + (state.meta.lastModifiedAt ? ` · ${formatDateShort(state.meta.lastModifiedAt)}` : '');
+        document.getElementById('conflictRemoteCount').textContent = `${conflictRemote.state.tabs.length} tab · ${conflictRemote.state.prompts.length} prompt`;
+        document.getElementById('conflictRemoteMeta').textContent =
+          `rev ${conflictRemote.rawRevision || 1} · sha ${formatShortSha(conflictRemote.sha)}`
+          + (conflictRemote.exportedAt ? ` · ${formatDateShort(conflictRemote.exportedAt)}` : '');
+        openModal('conflictModal');
+      }
+
+      function resolveConflictUseRemote() {
+        if (!conflictRemote) {
+          closeModal('conflictModal');
+          return;
+        }
+        GitHubSync.applyRemoteToLocal(conflictRemote);
+        closeModal('conflictModal');
+        showToast('Memakai versi terbaru dari GitHub.', 'success');
+      }
+
+      async function resolveConflictUseLocal() {
+        if (!conflictRemote) {
+          closeModal('conflictModal');
+          return;
+        }
+        closeModal('conflictModal');
+        await GitHubSync.push({ silent: false, force: true });
+      }
+
+      /* ================================
+         Event Listeners
+      ================================ */
+      function bindEvents() {
+        document.getElementById('btnAddPrompt').addEventListener('click', openCreatePromptModal);
+        document.getElementById('btnAddTab').addEventListener('click', openAddTabModal);
+        document.getElementById('btnManageTabs').addEventListener('click', () => {
+          renderManageTabList();
+          openModal('manageTabsModal');
+        });
+        document.getElementById('manageAddTabShortcut').addEventListener('click', openAddTabModal);
+
+        // Reorder Mode toggle
+        document.getElementById('btnReorderMode').addEventListener('click', () => {
+          closeActionMenu();
+          reorderMode = !reorderMode;
+          renderPrompts();
+        });
+
+        // Action Menu close triggers
+        document.getElementById('actionMenuBackdrop').addEventListener('click', closeActionMenu);
+        document.getElementById('actionMenuClose').addEventListener('click', closeActionMenu);
+        window.addEventListener('resize', () => { if (openMenuPromptId) closeActionMenu(); });
+        window.addEventListener('scroll', () => {
+          if (openMenuPromptId && window.innerWidth > 767) closeActionMenu();
+        }, { passive: true });
+
+        // View modal Edit shortcut
+        document.getElementById('viewEditBtn').addEventListener('click', () => {
+          const id = viewingPromptId;
+          closeModal('viewModal');
+          if (id) openEditPromptModal(id);
+        });
+
+        // Prompt modal
+        document.getElementById('btnAddPart').addEventListener('click', () => {
+          syncDraftPartsFromDom();
+          if (promptModalState.parts.length === 1 && !promptModalState.parts[0].label.trim()) {
+            promptModalState.parts[0].label = 'Tahap 1';
+          }
+          promptModalState.parts.push({
+            id: generateId('prt'),
+            label: `Tahap ${promptModalState.parts.length + 1}`,
+            content: ''
+          });
+          renderPartsEditor();
+        });
+        document.getElementById('savePromptBtn').addEventListener('click', savePromptFromModal);
+        document.getElementById('cancelPromptModal').addEventListener('click', attemptClosePromptModal);
+        document.getElementById('closePromptModal').addEventListener('click', attemptClosePromptModal);
+        document.getElementById('promptModal').addEventListener('click', e => {
+          if (e.target.id === 'promptModal') attemptClosePromptModal();
+        });
+        document.getElementById('promptModal').addEventListener('keydown', e => {
+          if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+            e.preventDefault();
+            savePromptFromModal();
+          }
+        });
+
+        // Add Tab modal
+        document.getElementById('saveNewTabBtn').addEventListener('click', saveNewTab);
+        document.getElementById('newTabName').addEventListener('keydown', e => {
+          if (e.key === 'Enter') { e.preventDefault(); saveNewTab(); }
+        });
+
+        // Delete Tab modal
+        document.getElementById('dtModeMove').addEventListener('change', updateDeleteTabCards);
+        document.getElementById('dtModeWipe').addEventListener('change', updateDeleteTabCards);
+        document.getElementById('confirmDeleteTabBtn').addEventListener('click', () => {
+          if (!deleteTabTargetId) return;
+          const tab = state.tabs.find(t => t.id === deleteTabTargetId);
+          const isMove = document.getElementById('dtModeMove').checked;
+          const targetId = document.getElementById('dtTargetTab').value;
+          const count = getTabPromptCount(deleteTabTargetId);
+          removeTab(deleteTabTargetId, isMove ? targetId : null, !isMove);
+          closeModal('deleteTabModal');
+          renderManageTabList();
+          showToast(isMove
+            ? `Tab "${tab.name}" dihapus, ${count} prompt dipindahkan.`
+            : `Tab "${tab.name}" beserta ${count} prompt dihapus.`);
+          deleteTabTargetId = null;
+        });
+
+        // Duplicate modal
+        document.getElementById('confirmDuplicateBtn').addEventListener('click', executeDuplicate);
+        document.getElementById('dupTitle').addEventListener('keydown', e => {
+          if (e.key === 'Enter') { e.preventDefault(); executeDuplicate(); }
+        });
+
+        // Export / Import
+        document.getElementById('btnExportJson').addEventListener('click', exportBackupJson);
+        document.getElementById('btnImportJson').addEventListener('click', () => {
+          const inp = document.getElementById('importFileInput');
+          inp.value = '';
+          inp.click();
+        });
+        document.getElementById('importFileInput').addEventListener('change', e => handleImportFile(e.target.files[0]));
+        document.getElementById('impModeMerge').addEventListener('change', updateImportCards);
+        document.getElementById('impModeReplace').addEventListener('change', updateImportCards);
+        document.getElementById('confirmImportBtn').addEventListener('click', executeImport);
+
+        // GitHub Sync & Conflict modals
+        document.getElementById('btnSyncSettings').addEventListener('click', () => {
+          if (ghStatus.phase === 'conflict' && conflictRemote) {
+            openConflictModal();
+          } else {
+            openSyncModal();
+          }
+        });
+        document.getElementById('btnToggleGhToken').addEventListener('click', () => {
+          const inp = document.getElementById('ghToken');
+          const btn = document.getElementById('btnToggleGhToken');
+          const showing = inp.type === 'text';
+          inp.type = showing ? 'password' : 'text';
+          btn.textContent = showing ? 'Lihat' : 'Tutup';
+        });
+        document.getElementById('btnGhSaveTest').addEventListener('click', saveAndTestGhConfig);
+        document.getElementById('btnGhPull').addEventListener('click', () => GitHubSync.pull({ silent: false, allowPushIfPending: false }));
+        document.getElementById('btnGhPush').addEventListener('click', () => GitHubSync.push({ silent: false }));
+        document.getElementById('btnGhDisconnect').addEventListener('click', disconnectGh);
+
+        document.getElementById('btnConflictExport').addEventListener('click', exportBackupJson);
+        document.getElementById('btnConflictUseRemote').addEventListener('click', resolveConflictUseRemote);
+        document.getElementById('btnConflictUseLocal').addEventListener('click', resolveConflictUseLocal);
+
+        // Confirm modal
+        document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirm);
+        document.getElementById('confirmCancelX').addEventListener('click', closeConfirm);
+        document.getElementById('confirmOkBtn').addEventListener('click', () => {
+          const cb = confirmCallback;
+          closeConfirm();
+          if (typeof cb === 'function') cb();
+        });
+
+        // Generic close buttons & backdrops
+        document.querySelectorAll('[data-close]').forEach(btn => {
+          btn.addEventListener('click', () => closeModal(btn.dataset.close));
+        });
+        ['viewModal', 'addTabModal', 'manageTabsModal', 'deleteTabModal', 'duplicateModal', 'importModal', 'syncModal', 'conflictModal', 'manualCopyModal'].forEach(id => {
+          document.getElementById(id).addEventListener('click', e => {
+            if (e.target.id === id) closeModal(id);
+          });
+        });
+        document.getElementById('confirmModal').addEventListener('click', e => {
+          if (e.target.id === 'confirmModal') closeConfirm();
+        });
+
+        // Search & scope
+        const searchInput = document.getElementById('searchInput');
+        const searchClear = document.getElementById('searchClear');
+        searchInput.addEventListener('input', e => {
+          searchQuery = e.target.value;
+          searchClear.classList.toggle('is-visible', searchQuery.length > 0);
+          renderPrompts();
+        });
+        searchClear.addEventListener('click', () => {
+          searchQuery = '';
+          searchInput.value = '';
+          searchClear.classList.remove('is-visible');
+          searchInput.focus();
+          renderPrompts();
+        });
+        document.getElementById('scopeCurrent').addEventListener('click', () => {
+          searchScope = 'current';
+          renderAll();
+        });
+        document.getElementById('scopeAll').addEventListener('click', () => {
+          searchScope = 'all';
+          reorderMode = false;
+          renderAll();
+        });
+
+        // Theme toggle
+        document.getElementById('btnThemeToggle').addEventListener('click', () => {
+          state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark';
+          persistState(false);
+          applyTheme();
+        });
+
+        // Escape closes topmost layer cleanly
+        document.addEventListener('keydown', e => {
+          if (e.key !== 'Escape') return;
+          if (openMenuPromptId) {
+            closeActionMenu();
+            return;
+          }
+          const order = [
+            'manualCopyModal',
+            'confirmModal',
+            'conflictModal',
+            'deleteTabModal',
+            'duplicateModal',
+            'importModal',
+            'syncModal',
+            'viewModal',
+            'addTabModal',
+            'manageTabsModal',
+            'promptModal'
+          ];
+          for (const id of order) {
+            if (document.getElementById(id).classList.contains('is-open')) {
+              if (id === 'promptModal') attemptClosePromptModal();
+              else if (id === 'confirmModal') closeConfirm();
+              else closeModal(id);
+              break;
+            }
+          }
+        });
+
+        // Sync antar tab browser lokal
+        window.addEventListener('storage', e => {
+          if (e.key === STORAGE_KEY_V2 && e.newValue) {
+            try {
+              const incoming = normalizeState(JSON.parse(e.newValue));
+              if (incoming) {
+                state = incoming;
+                renderAll();
+              }
+            } catch (_) {}
+          } else if (e.key === GH_CONFIG_KEY) {
+            ghConfig = loadGhConfig();
+            ghStatus.phase = isGhConfigured() ? (ghConfig.pendingSync ? 'pending' : 'synced') : 'local';
+            renderFooterStatus();
+          }
+        });
+
+        // Auto-sync saat tab kembali aktif / koneksi pulih
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible' && isGhConfigured() && ghConfig.autoSync) {
+            GitHubSync.pull({ silent: true, allowPushIfPending: true, fromVisibility: true });
+          }
+        });
+        window.addEventListener('online', () => {
+          if (!isGhConfigured()) return;
+          if (ghConfig.pendingSync && ghConfig.autoSync) {
+            GitHubSync.pull({ silent: true, allowPushIfPending: true });
+          } else {
+            ghStatus.phase = ghConfig.pendingSync ? 'pending' : 'synced';
+            ghStatus.message = '';
+            renderFooterStatus();
+          }
+        });
+        window.addEventListener('offline', () => {
+          if (!isGhConfigured()) return;
+          ghStatus.phase = 'offline';
+          ghStatus.message = 'Offline — memakai cache lokal';
+          renderFooterStatus();
+        });
+      }
+
+      /* ================================
+         Init
+      ================================ */
+      bindEvents();
+      renderAll();
+      if (StorageAdapter.migratedFromV1) {
+        showToast('Data v1 otomatis dimigrasikan ke v2.', 'success');
+      }
+      if (isGhConfigured() && ghConfig.autoSync) {
+        GitHubSync.pull({ silent: true, allowPushIfPending: true });
+      }
+    })();
+  </script>
+</body>
+</html>

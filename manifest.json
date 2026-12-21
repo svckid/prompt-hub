@@ -1,0 +1,19 @@
+{
+  "name": "Prompt Hub",
+  "short_name": "Prompt Hub",
+  "description": "Koleksi prompt AI multi-tab dengan salin sekali klik dan sinkronisasi GitHub private.",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F4F5F7",
+  "theme_color": "#FFFFFF",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
