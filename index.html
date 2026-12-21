@@ -2265,6 +2265,12 @@
           <span class="field-error" id="syncFormError"></span>
         </div>
 
+        <div class="field">
+          <label for="ghTokenExpiresAt">Kedaluwarsa Token (opsional — pengingat di footer)</label>
+          <input type="date" class="input" id="ghTokenExpiresAt" />
+          <p class="hint-text">Otomatis terisi bila diizinkan browser, atau isi manual sesuai tanggal kedaluwarsa di GitHub agar muncul hitungan mundur hari di footer.</p>
+        </div>
+
         <label class="checkbox-row">
           <input type="checkbox" id="ghAutoSync" checked />
           <span>Sinkron otomatis saat halaman dibuka &amp; saat ada perubahan</span>
@@ -2759,11 +2765,94 @@
           branch: 'main',
           path: 'prompts.json',
           token: '',
+          tokenExpiresAt: null,
           autoSync: true,
           lastSha: null,
           lastSyncedAt: null,
           lastSyncedRevision: null,
           pendingSync: false
+        };
+      }
+
+      function normalizeDateOnly(val) {
+        if (!val) return null;
+        const s = String(val).trim();
+        const isoMatch = s.match(/^(\d{4}-\d{2}-\d{2})/);
+        if (!isoMatch) return null;
+        const [y, m, d] = isoMatch[1].split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return null;
+        return isoMatch[1];
+      }
+
+      function formatDateOnlyShort(dateOnly) {
+        const clean = normalizeDateOnly(dateOnly);
+        if (!clean) return '';
+        const [y, m, d] = clean.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        try {
+          return new Intl.DateTimeFormat('id-ID', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric'
+          }).format(dt);
+        } catch (e) {
+          return clean;
+        }
+      }
+
+      function getTokenExpiryInfo(dateOnly) {
+        const clean = normalizeDateOnly(dateOnly);
+        if (!clean) return null;
+        const [y, m, d] = clean.split('-').map(Number);
+        const now = new Date();
+        const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const target = new Date(y, m - 1, d);
+        const daysLeft = Math.round((target.getTime() - startOfToday.getTime()) / 86400000);
+        const dateLabel = formatDateOnlyShort(clean);
+
+        if (daysLeft < 0) {
+          return {
+            daysLeft,
+            level: 'expired',
+            dateLabel,
+            shortText: 'Token kedaluwarsa',
+            modalText: `Token kedaluwarsa (${dateLabel})`
+          };
+        }
+        if (daysLeft === 0) {
+          return {
+            daysLeft,
+            level: 'critical',
+            dateLabel,
+            shortText: 'Token habis hari ini',
+            modalText: `Token habis hari ini (${dateLabel})`
+          };
+        }
+        if (daysLeft <= 3) {
+          return {
+            daysLeft,
+            level: 'critical',
+            dateLabel,
+            shortText: `Token ${daysLeft} hari`,
+            modalText: `Token segera habis: sisa ${daysLeft} hari (${dateLabel})`
+          };
+        }
+        if (daysLeft <= 14) {
+          return {
+            daysLeft,
+            level: 'warning',
+            dateLabel,
+            shortText: `Token ${daysLeft} hari`,
+            modalText: `Token sisa ${daysLeft} hari (${dateLabel})`
+          };
+        }
+        return {
+          daysLeft,
+          level: 'ok',
+          dateLabel,
+          shortText: `Token ${daysLeft} hari`,
+          modalText: `Token sisa ${daysLeft} hari (${dateLabel})`
         };
       }
 
@@ -2781,6 +2870,7 @@
             branch: typeof parsed.branch === 'string' && parsed.branch.trim() ? parsed.branch.trim() : 'main',
             path: typeof parsed.path === 'string' && parsed.path.trim() ? parsed.path.trim().replace(/^\/+/, '') : 'prompts.json',
             token: typeof parsed.token === 'string' ? parsed.token.trim() : '',
+            tokenExpiresAt: normalizeDateOnly(parsed.tokenExpiresAt),
             autoSync: parsed.autoSync !== false,
             lastSha: typeof parsed.lastSha === 'string' ? parsed.lastSha : null,
             lastSyncedAt: typeof parsed.lastSyncedAt === 'string' ? parsed.lastSyncedAt : null,
@@ -3139,6 +3229,9 @@
         const syncPip = document.getElementById('syncBtnPip');
 
         if (isGhConfigured()) {
+          const expiry = getTokenExpiryInfo(ghConfig.tokenExpiresAt);
+          const expirySuffix = expiry ? ` · ${expiry.shortText}` : '';
+          wrap.title = expiry ? expiry.modalText : '';
           pip.classList.toggle('is-visible', Boolean(state.meta.dirty && ghStatus.phase === 'local'));
           syncPip.className = 'sync-pip is-visible';
           if (ghStatus.phase === 'syncing') {
@@ -3155,29 +3248,48 @@
             syncPip.classList.add('is-err');
           } else if (ghStatus.phase === 'offline') {
             wrap.className = 'backup-status is-dirty';
-            txt.textContent = ghConfig.pendingSync
+            txt.textContent = (ghConfig.pendingSync
               ? 'Offline · perubahan menunggu sinkron'
-              : 'Offline · memakai cache lokal';
+              : 'Offline · memakai cache lokal')
+              + (expiry && expiry.level !== 'ok' ? expirySuffix : '');
             syncPip.classList.add('is-warn');
           } else if (ghConfig.pendingSync || ghStatus.phase === 'pending') {
             wrap.className = 'backup-status is-dirty';
-            txt.textContent = ghConfig.lastSyncedAt
+            txt.textContent = (ghConfig.lastSyncedAt
               ? `Belum tersinkron · terakhir ${formatDateShort(ghConfig.lastSyncedAt)}`
-              : 'Belum tersinkron ke GitHub';
+              : 'Belum tersinkron ke GitHub')
+              + (expiry && expiry.level !== 'ok' ? expirySuffix : '');
             syncPip.classList.add('is-warn');
           } else if (ghConfig.lastSyncedAt) {
-            wrap.className = 'backup-status is-clean';
-            txt.textContent = `Tersinkron · ${formatDateShort(ghConfig.lastSyncedAt)}`;
-            syncPip.classList.add('is-ok');
+            if (expiry && (expiry.level === 'critical' || expiry.level === 'expired')) {
+              wrap.className = 'backup-status is-error';
+              syncPip.classList.add('is-err');
+            } else if (expiry && expiry.level === 'warning') {
+              wrap.className = 'backup-status is-dirty';
+              syncPip.classList.add('is-warn');
+            } else {
+              wrap.className = 'backup-status is-clean';
+              syncPip.classList.add('is-ok');
+            }
+            txt.textContent = `Tersinkron · ${formatDateShort(ghConfig.lastSyncedAt)}${expirySuffix}`;
           } else {
-            wrap.className = 'backup-status';
-            txt.textContent = 'GitHub terhubung';
-            syncPip.classList.add('is-ok');
+            if (expiry && (expiry.level === 'critical' || expiry.level === 'expired')) {
+              wrap.className = 'backup-status is-error';
+              syncPip.classList.add('is-err');
+            } else if (expiry && expiry.level === 'warning') {
+              wrap.className = 'backup-status is-dirty';
+              syncPip.classList.add('is-warn');
+            } else {
+              wrap.className = 'backup-status';
+              syncPip.classList.add('is-ok');
+            }
+            txt.textContent = `GitHub terhubung${expirySuffix}`;
           }
           renderSyncModalStatus();
           return;
         }
 
+        wrap.title = '';
         syncPip.className = 'sync-pip';
         if (state.meta.dirty) {
           wrap.className = 'backup-status is-dirty';
@@ -4645,6 +4757,19 @@
             throw err;
           }
 
+          // Deteksi oportunistik masa berlaku token (jika header diizinkan CORS oleh GitHub)
+          try {
+            const expHeader = res.headers && res.headers.get('github-authentication-token-expiration');
+            const parsedExp = normalizeDateOnly(expHeader);
+            if (parsedExp) {
+              this.lastDetectedTokenExpiry = parsedExp;
+              if (token === ghConfig.token && ghConfig.tokenExpiresAt !== parsedExp) {
+                ghConfig.tokenExpiresAt = parsedExp;
+                saveGhConfig();
+              }
+            }
+          } catch (_) {}
+
           let body = null;
           const text = await res.text();
           if (text) {
@@ -4993,7 +5118,9 @@
           stateText.textContent = 'Terhubung & tersinkron';
         }
 
+        const expiryInfo = getTokenExpiryInfo(ghConfig.tokenExpiresAt);
         metaText.textContent = `${target} · rev ${state.revision || 1} · sha ${shaLabel} · sync: ${syncedLabel}`
+          + (expiryInfo ? ` · ${expiryInfo.modalText}` : '')
           + (ghStatus.message && ghStatus.phase === 'error' ? `\n${ghStatus.message}` : '');
       }
 
@@ -5014,6 +5141,7 @@
         tokenInp.type = 'password';
         document.getElementById('btnToggleGhToken').textContent = 'Lihat';
         document.getElementById('ghAutoSync').checked = ghConfig.autoSync !== false;
+        document.getElementById('ghTokenExpiresAt').value = ghConfig.tokenExpiresAt || '';
         renderSyncModalStatus();
         openModal('syncModal');
       }
@@ -5025,6 +5153,7 @@
         const branch = document.getElementById('ghBranch').value.trim() || 'main';
         const path = document.getElementById('ghPath').value.trim().replace(/^\/+/, '') || 'prompts.json';
         const token = document.getElementById('ghToken').value.trim();
+        const tokenExpiresAt = normalizeDateOnly(document.getElementById('ghTokenExpiresAt').value);
         const autoSync = document.getElementById('ghAutoSync').checked;
 
         if (!owner || !repo || !token) {
@@ -5051,6 +5180,7 @@
           branch,
           path,
           token,
+          tokenExpiresAt,
           autoSync,
           lastSha: prevSameTarget ? ghConfig.lastSha : null,
           lastSyncedAt: prevSameTarget ? ghConfig.lastSyncedAt : null,
@@ -5059,8 +5189,14 @@
         };
 
         try {
+          GitHubSync.lastDetectedTokenExpiry = null;
           await GitHubSync.verifyRepo(testCfg);
           const remote = await GitHubSync.fetchRemote(testCfg);
+
+          if (!testCfg.tokenExpiresAt && GitHubSync.lastDetectedTokenExpiry) {
+            testCfg.tokenExpiresAt = GitHubSync.lastDetectedTokenExpiry;
+            document.getElementById('ghTokenExpiresAt').value = testCfg.tokenExpiresAt;
+          }
 
           ghConfig = testCfg;
           ghStatus.lastCheckAt = Date.now();
@@ -5404,8 +5540,11 @@
 
         // Auto-sync saat tab kembali aktif / koneksi pulih
         document.addEventListener('visibilitychange', () => {
-          if (document.visibilityState === 'visible' && isGhConfigured() && ghConfig.autoSync) {
-            GitHubSync.pull({ silent: true, allowPushIfPending: true, fromVisibility: true });
+          if (document.visibilityState === 'visible' && isGhConfigured()) {
+            renderFooterStatus();
+            if (ghConfig.autoSync) {
+              GitHubSync.pull({ silent: true, allowPushIfPending: true, fromVisibility: true });
+            }
           }
         });
         window.addEventListener('online', () => {
